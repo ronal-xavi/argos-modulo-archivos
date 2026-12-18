@@ -1,0 +1,124 @@
+<div
+  class="modulo"
+  [class.arrastrando]="arrastrando()"
+  [class.rz-x]="ejeSeparador() === 'x'"
+  [class.rz-y]="ejeSeparador() === 'y'"
+  [class.sin-explorador]="!mostrarExplorador()"
+>
+  @if (mostrarExplorador()) {
+    <section class="explorador" aria-label="Explorador">
+      <ar-arbol />
+      <div
+        arRedimensionar="--ancho-arbol"
+        [automatico]="true"
+        [desdePanel]="true"
+        [porDefecto]="300"
+        [min]="180"
+        [max]="640"
+        aria-label="Ancho del explorador"
+      ></div>
+    </section>
+  }
+  <section class="editor" aria-label="Grupos del editor">
+    <ng-container
+      *ngTemplateOutlet="rama; context: { $implicit: store.grupos.vista().disposicion, camino: '' }"
+    />
+  </section>
+</div>
+
+@if (arrastrando()) {
+  @if (barraDestino(); as d) {
+    <div
+      class="barra-destino"
+      [style.left.px]="d.barra.left"
+      [style.top.px]="d.barra.top"
+      [style.width.px]="d.barra.width"
+      [style.height.px]="d.barra.height"
+    ></div>
+    <div
+      class="marca"
+      [style.left.px]="d.marca.left"
+      [style.top.px]="d.marca.top"
+      [style.height.px]="d.marca.height"
+    ></div>
+  }
+  @if (zona(); as z) {
+    <div
+      class="zona"
+      [style.left.px]="z.caja.left"
+      [style.top.px]="z.caja.top"
+      [style.width.px]="z.caja.width"
+      [style.height.px]="z.caja.height"
+    >
+      {{ z.texto }}
+    </div>
+  }
+  <div
+    class="fantasma"
+    aria-hidden="true"
+    [class.ventana]="flotando()"
+    [style.left.px]="puntero().x + (flotando() ? -40 : 12)"
+    [style.top.px]="puntero().y + (flotando() ? -14 : 12)"
+  >
+    <span class="titulo">
+      <ar-icono-archivo [nombre]="nombreArrastrada()" [tamano]="14" />
+      <span>{{ nombreArrastrada() }}</span>
+    </span>
+    <small>Suelta para abrir en una ventana aparte</small>
+  </div>
+}
+
+<ng-template #rama let-nodo let-camino="camino">
+  @if ('grupo' in nodo) {
+    <section
+      class="grupo"
+      [attr.data-grupo-editor]="nodo.grupo"
+      [attr.aria-label]="'Grupo ' + (nodo.grupo + 1)"
+      (pointerdown)="store.enfocarGrupo(nodo.grupo)"
+      (focusin)="store.enfocarGrupo(nodo.grupo)"
+    >
+      <ar-pestanas
+        [grupo]="nodo.grupo"
+        [arrastrable]="true"
+        [arrastrada]="arrastrada()"
+        [permiteDesacoplar]="permiteDesacoplar()"
+        (arrastrar)="iniciarArrastre($event)"
+        (desacoplar)="desacoplar.emit($event)"
+      />
+      <ar-migas [grupo]="nodo.grupo" />
+      @if (visible()) {
+        <ar-visor [grupo]="nodo.grupo" />
+      }
+    </section>
+  } @else {
+    <div
+      class="division"
+      [class.vertical]="nodo.direccion === 'abajo'"
+      [style.grid-template-columns]="nodo.direccion === 'abajo' ? null : plantilla(nodo, camino)"
+      [style.grid-template-rows]="nodo.direccion === 'abajo' ? plantilla(nodo, camino) : null"
+    >
+      <ng-container
+        *ngTemplateOutlet="rama; context: { $implicit: nodo.primero, camino: camino + 'p' }"
+      />
+      <div
+        class="separador"
+        role="separator"
+        tabindex="0"
+        title="Arrastra para cambiar el tamaño. Doble clic: repartir por igual."
+        aria-label="Tamaño de los grupos"
+        [class.on]="separador()?.camino === camino"
+        [attr.aria-orientation]="nodo.direccion === 'abajo' ? 'horizontal' : 'vertical'"
+        [attr.aria-valuenow]="((nodo.proporcion ?? 0.5) * 100).toFixed(0)"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.data-camino]="camino"
+        (pointerdown)="iniciarSeparador($event, nodo, camino)"
+        (dblclick)="repartir(camino)"
+        (keydown)="tecladoSeparador($event, nodo, camino)"
+      ></div>
+      <ng-container
+        *ngTemplateOutlet="rama; context: { $implicit: nodo.segundo, camino: camino + 's' }"
+      />
+    </div>
+  }
+</ng-template>

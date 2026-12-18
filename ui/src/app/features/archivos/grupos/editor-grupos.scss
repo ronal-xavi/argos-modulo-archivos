@@ -1,0 +1,206 @@
+:host,
+.modulo {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+:host {
+  display: block;
+}
+
+.modulo {
+  display: grid;
+  grid-template-columns: var(--ancho-arbol, clamp(165px, 21vw, min(420px, 100% - 340px))) minmax(
+      0,
+      1fr
+    );
+}
+
+.sin-explorador {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.explorador {
+  position: relative;
+  border-inline-end: 1px solid var(--line);
+  min-height: 0;
+  min-width: 0;
+}
+
+.editor,
+.grupo {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.grupo,
+.division {
+  flex: 1;
+}
+
+.grupo {
+  position: relative;
+}
+
+.division {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+
+.division.vertical {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 1px minmax(0, 1fr);
+}
+
+// Separador entre grupos (`gdiv` de la maqueta): 1 px visible y 9 px para agarrarlo.
+.separador {
+  position: relative;
+  z-index: 6;
+  background: var(--line);
+  cursor: col-resize;
+  touch-action: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 -4px;
+  }
+
+  &:hover,
+  &.on,
+  &:focus-visible {
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    outline: none;
+  }
+}
+
+.vertical > .separador {
+  cursor: row-resize;
+
+  &::before {
+    inset: -4px 0;
+  }
+}
+
+.rz-x,
+.rz-x * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+.rz-y,
+.rz-y * {
+  cursor: row-resize !important;
+  user-select: none;
+}
+
+.grupo {
+  background: var(--win);
+}
+.grupo ar-visor {
+  flex: 1;
+}
+
+.mensaje {
+  margin: 0;
+  padding: 4px 8px;
+  color: var(--muted);
+  border-block-end: 1px solid var(--line);
+}
+
+.arrastrando,
+.arrastrando * {
+  cursor: grabbing !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+// ---- Arrastrar pestañas: barra de destino, marca de inserción, zonas y fantasma ----
+
+.barra-destino,
+.marca,
+.zona,
+.fantasma {
+  position: fixed;
+  pointer-events: none;
+}
+
+.barra-destino {
+  z-index: 40;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.marca {
+  z-index: 41;
+  width: 2px;
+  border-radius: var(--r-xs);
+  background: var(--accent);
+}
+
+.zona {
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fantasma {
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 280px;
+  padding: 6px 12px;
+  border: 1px solid var(--sel-line);
+  border-radius: var(--r-lg);
+  background: var(--win);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+
+  .titulo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-weight: 600;
+
+    ar-icono {
+      flex: none;
+      color: var(--muted);
+    }
+  }
+
+  small {
+    display: none;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  // Fuera del editor: la silueta de la ventana que se abrirá.
+  &.ventana {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 380px;
+    height: 240px;
+    max-width: none;
+    padding: 10px 14px;
+    border: 2px dashed var(--accent);
+    background: color-mix(in srgb, var(--accent) 7%, var(--win));
+
+    small {
+      display: block;
+    }
+  }
+}

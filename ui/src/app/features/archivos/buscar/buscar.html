@@ -1,0 +1,97 @@
+<div class="barra" role="search" aria-label="Buscar en el archivo">
+  <div class="fila">
+    <button
+      type="button"
+      class="tbtn"
+      aria-label="Mostrar reemplazo"
+      [attr.aria-expanded]="reemplazar()"
+      (click)="alternar.emit()"
+    >
+      <ar-icono [nombre]="reemplazar() ? 'down' : 'chevR'" [tamano]="12" />
+    </button>
+    <input
+      #campo
+      class="inp consulta"
+      placeholder="Buscar"
+      aria-label="Buscar en el texto"
+      [value]="texto()"
+      [attr.aria-invalid]="texto() && !consulta().valid ? true : null"
+      (input)="texto.set(campo.value)"
+      (keydown)="teclado($event)"
+    />
+    <button
+      type="button"
+      class="tbtn"
+      aria-label="Distinguir mayúsculas"
+      [attr.aria-pressed]="mayusculas()"
+      (click)="mayusculas.set(!mayusculas())"
+    >
+      Aa
+    </button>
+    <button
+      type="button"
+      class="tbtn"
+      aria-label="Palabra completa"
+      [attr.aria-pressed]="palabra()"
+      (click)="palabra.set(!palabra())"
+    >
+      ab
+    </button>
+    <button
+      type="button"
+      class="tbtn"
+      aria-label="Expresión regular"
+      [attr.aria-pressed]="regex()"
+      (click)="regex.set(!regex())"
+    >
+      .*
+    </button>
+    <span class="cuenta" aria-live="polite">
+      @if (texto() && !consulta().valid) {
+        Expresión regular inválida
+      } @else if (texto()) {
+        {{ cuenta().actual }} de {{ cuenta().total }}
+      }
+    </span>
+    <button
+      type="button"
+      class="tbtn"
+      aria-label="Coincidencia anterior"
+      [disabled]="!cuenta().total"
+      (click)="navegar(true)"
+    >
+      <ar-icono nombre="up" [tamano]="12" />
+    </button>
+    <button
+      type="button"
+      class="tbtn"
+      aria-label="Siguiente coincidencia"
+      [disabled]="!cuenta().total"
+      (click)="navegar(false)"
+    >
+      <ar-icono nombre="down" [tamano]="12" />
+    </button>
+    <button type="button" class="tbtn" aria-label="Cerrar búsqueda" (click)="cerrarPanel()">
+      <ar-icono nombre="x" [tamano]="12" />
+    </button>
+  </div>
+  @if (reemplazar()) {
+    <div class="fila reemplazo">
+      <input
+        #cambio
+        class="inp"
+        placeholder="Reemplazar con"
+        aria-label="Reemplazar con"
+        [value]="sustituto()"
+        (input)="sustituto.set(cambio.value)"
+        (keydown.enter)="sustituir(false)"
+      />
+      <button type="button" class="btn" [disabled]="!cuenta().total" (click)="sustituir(false)">
+        Reemplazar
+      </button>
+      <button type="button" class="btn" [disabled]="!cuenta().total" (click)="sustituir(true)">
+        Reemplazar todo
+      </button>
+    </div>
+  }
+</div>

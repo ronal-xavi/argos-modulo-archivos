@@ -1,0 +1,47 @@
+.barra {
+  padding: 5px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.fila {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.inp {
+  flex: 1;
+  min-width: 7ch;
+  height: calc(var(--row-h) + 2px);
+  font-family: var(--f-mono);
+  font-size: var(--code-fs);
+}
+
+/* Aa, ab y .* activos, como .tog de la maqueta. */
+.tbtn[aria-pressed='true'] {
+  color: var(--fg);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.cuenta {
+  min-width: 92px;
+  color: var(--muted);
+  font-family: var(--f-ui);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.reemplazo {
+  padding: 4px 0 0 32px;
+}
+
+.inp:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.inp[aria-invalid='true'] {
+  border-color: var(--bad);
+}

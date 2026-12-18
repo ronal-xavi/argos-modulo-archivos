@@ -1,0 +1,82 @@
+@if (paleta.abierta()) {
+  <div class="fondo" (click)="cerrar()" aria-hidden="true"></div>
+  <div
+    #dialogo
+    class="paleta"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Archivos y comandos"
+    tabindex="-1"
+  >
+    <input
+      #campo
+      type="text"
+      aria-label="Buscar archivos, comandos o una línea"
+      [value]="consulta()"
+      role="combobox"
+      aria-controls="paleta-lista"
+      aria-expanded="true"
+      [attr.aria-activedescendant]="resultados().length ? 'paleta-' + indice() : null"
+      autocomplete="off"
+      spellcheck="false"
+      (input)="escribir(campo.value)"
+      (keydown)="teclado($event)"
+    />
+    <p class="ayuda">{{ ayuda() }}</p>
+    <ul class="lista" id="paleta-lista" role="listbox">
+      @for (r of resultados(); track r.clave; let i = $index) {
+        <li
+          [attr.role]="r.tipo === 'seccion' && !r.plegable ? 'presentation' : 'option'"
+          [id]="'paleta-' + i"
+          [attr.aria-selected]="r.tipo === 'seccion' && !r.plegable ? null : i === indice()"
+          [attr.aria-expanded]="r.tipo === 'seccion' && r.plegable ? r.abierta : null"
+          [class.seccion]="r.tipo === 'seccion'"
+          [class.rotulo]="r.tipo === 'seccion' && !r.plegable"
+          [class.en-seccion]="r.tipo === 'comando'"
+          tabindex="-1"
+          (mouseenter)="(r.tipo !== 'seccion' || r.plegable) && indice.set(i)"
+          (click)="elegir(i)"
+          (keydown.enter)="elegir(i)"
+        >
+          @switch (r.tipo) {
+            @case ('seccion') {
+              @if (r.plegable) {
+                <ar-icono
+                  class="chevron"
+                  [class.abierta]="r.abierta"
+                  nombre="chevR"
+                  [tamano]="12"
+                />
+              }
+              <span class="texto">{{ r.nombre }}</span>
+              <span class="total">{{ r.total }}</span>
+            }
+            @case ('comando') {
+              <span class="texto">
+                @for (p of r.tramos; track $index) {
+                  <span [class.m]="p.marcada">{{ p.texto }}</span>
+                }
+              </span>
+              @if (r.comando.atajo; as atajo) {
+                <kbd>{{ atajo }}</kbd>
+              }
+            }
+            @case ('archivo') {
+              <ar-icono-archivo [nombre]="r.archivo.nombre" />
+              <span class="texto ruta">
+                @for (p of r.tramos; track $index) {
+                  <span [class.m]="p.marcada">{{ p.texto }}</span>
+                }
+              </span>
+            }
+            @case ('linea') {
+              <span class="texto">{{ r.texto }}</span>
+            }
+          }
+        </li>
+      } @empty {
+        <li class="vacio" aria-disabled="true">{{ vacio() }}</li>
+      }
+    </ul>
+  </div>
+}

@@ -1,0 +1,31 @@
+<div class="arbol" aria-label="Árbol JSON">
+  @for (fila of visible().filas; track fila.id) {
+    <div class="nodo" [style.padding-inline-start.em]="fila.nivel * 1.5">
+      @if (fila.expandida !== null) {
+        <button
+          type="button"
+          class="expansor"
+          [attr.aria-expanded]="fila.expandida"
+          [attr.aria-label]="(fila.expandida ? 'Contraer ' : 'Expandir ') + fila.ruta"
+          (click)="alternar(fila)"
+        >
+          <ar-icono [nombre]="fila.expandida ? 'down' : 'chevR'" [tamano]="12" />
+        </button>
+      }
+      @if (fila.etiqueta) {
+        <button
+          type="button"
+          class="clave"
+          [title]="'Copiar ruta ' + fila.ruta"
+          (click)="copiar(fila)"
+        >
+          {{ fila.etiqueta }}</button><span>: </span>
+      }
+      <span class="valor" [attr.data-tipo]="fila.tipo">{{ fila.valor }}</span>
+    </div>
+  }
+  @if (visible().quedan) {
+    <button type="button" class="btn" (click)="mostrarMas()">Mostrar más</button>
+  }
+  <p class="aviso" role="status">{{ aviso() }}</p>
+</div>

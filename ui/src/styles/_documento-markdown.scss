@@ -1,0 +1,135 @@
+// Estilos compartidos entre la vista Markdown de Archivos y su impresión.
+@mixin contenido {
+  h1 {
+    font-size: 24px;
+    margin: 0 0 14px;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  h2 {
+    font-size: 18px;
+    margin: 26px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h3 {
+    font-size: 15px;
+    margin: 20px 0 8px;
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote,
+  table,
+  pre {
+    margin: 0 0 12px;
+  }
+
+  ul,
+  ol {
+    padding-left: 22px;
+  }
+
+  li:has(> input[type='checkbox']) {
+    list-style: none;
+    margin-left: -20px;
+  }
+
+  input[type='checkbox'] {
+    accent-color: var(--accent);
+    margin: 0 7px 0 0;
+  }
+
+  // Código dentro del texto. Los bloques de código los pinta `_markdown.scss`.
+  :not(pre) > code {
+    font-family: var(--f-mono);
+    font-size: 12.5px;
+    background: var(--raised);
+    padding: 1px 5px;
+    border-radius: var(--r-xs);
+  }
+
+  :not(.bloque-codigo) > pre {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 12px 14px;
+    overflow: auto;
+
+    code {
+      background: none;
+      padding: 0;
+    }
+  }
+
+  table {
+    border-collapse: collapse;
+    font-size: 13px;
+    display: block;
+    overflow-x: auto;
+  }
+
+  th,
+  td {
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--panel);
+    font-weight: 600;
+  }
+
+  blockquote {
+    padding: 6px 14px;
+    border-left: 3px solid var(--accent);
+    color: var(--muted);
+    background: var(--panel);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  a {
+    color: var(--accent-strong);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 20px 0;
+  }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+@mixin propiedades {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  font-size: 12.5px;
+
+  dt {
+    color: var(--muted);
+    font-family: var(--f-mono);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

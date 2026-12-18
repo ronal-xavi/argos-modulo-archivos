@@ -1,0 +1,431 @@
+<div class="panel" [arPanelMaximizable]="panel()">
+  @let carpetaActual = carpeta();
+  @if (carpetaActual !== null) {
+    <header class="cab">
+      <span class="nombre"
+        ><span class="ico-carpeta"><ar-icono nombre="dir" [tamano]="15" /></span
+        ><span>{{ nombreCarpeta() }}</span></span
+      >
+      @if (!detalles()) {
+        <div class="seg" role="group" aria-label="Presentación de la carpeta">
+          <button
+            type="button"
+            [attr.aria-pressed]="vistaCarpeta() === 'cuadricula'"
+            (click)="elegirVistaCarpeta('cuadricula')"
+          >
+            Cuadrícula
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="vistaCarpeta() === 'columnas'"
+            (click)="elegirVistaCarpeta('columnas')"
+          >
+            Columnas
+          </button>
+        </div>
+      }
+      <div class="acciones" role="group" aria-label="Acciones de la carpeta">
+        <ng-container
+          *ngTemplateOutlet="accionesComunes; context: { $implicit: carpetaActual, texto: false }"
+        />
+        <ar-maximizar-panel [panel]="panel()" />
+      </div>
+    </header>
+    <ng-container *ngTemplateOutlet="subpestanas" />
+    <div class="cuerpo">
+      @if (detalles()) {
+        <ng-container *ngTemplateOutlet="tablaDetalles" />
+      } @else if (vistaCarpeta() === 'columnas') {
+        <ar-columnas-carpeta [carpeta]="carpetaActual" />
+      } @else {
+        <div class="carpeta-vista">
+          <h3>{{ nombreCarpeta() }}</h3>
+          @if (entradasCarpeta(); as entradas) {
+            <p>
+              {{ entradas.length }} entradas{{
+                hayOcultas() ? ' · hay carpetas ocultas (activa «Ocultos»)' : ''
+              }}
+            </p>
+            <div
+              class="rejilla"
+              [attr.data-soltar]="carpetaActual"
+              [class.destino]="arrastre.destino() === carpetaActual"
+            >
+              @for (entrada of entradas; track entrada.ruta) {
+                <button
+                  type="button"
+                  class="tile"
+                  [class.dir]="entrada.tipo === 'carpeta'"
+                  [class.destino]="
+                    entrada.tipo === 'carpeta' && arrastre.destino() === entrada.ruta
+                  "
+                  [attr.data-soltar]="entrada.tipo === 'carpeta' ? entrada.ruta : carpetaActual"
+                  [title]="entrada.ruta"
+                  (pointerdown)="arrastre.iniciar($event, entrada)"
+                  (click)="abrirEntrada(entrada)"
+                  (contextmenu)="abrirMenuElemento($event, entrada)"
+                  (keydown)="tecladoTile($event, entrada)"
+                >
+                  <ar-icono-archivo [nombre]="entrada.nombre" [tipo]="entrada.tipo" [tamano]="15" />
+                  <span>{{ entrada.nombre }}</span>
+                </button>
+              }
+            </div>
+          } @else if (store.erroresCarpeta()[carpetaActual]; as error) {
+            <p role="alert">{{ error }}</p>
+          } @else {
+            <p>Cargando…</p>
+          }
+        </div>
+      }
+    </div>
+  } @else if (comparando()) {
+    <ar-comparar [panel]="panel()" />
+  } @else if (rutaActiva(); as ruta) {
+    @let conCambios = store.sucias().has(ruta);
+    <header class="cab">
+      <span class="nombre"
+        ><ar-icono-archivo [nombre]="nombre()" [tamano]="15" /><span>{{ nombre() }}</span>
+        @if (conCambios) {
+          <span
+            class="sucio"
+            role="img"
+            aria-label="Cambios sin guardar"
+            title="Cambios sin guardar"
+          ></span>
+        }
+      </span>
+      @if (archivo() && modos() && !detalles()) {
+        <div class="seg" role="group" aria-label="Modo de vista">
+          @for (opcion of modos(); track opcion.modo) {
+            <button
+              type="button"
+              [attr.aria-pressed]="modo() === opcion.modo"
+              (click)="elegirModo(opcion.modo)"
+            >
+              {{ opcion.etiqueta }}
+            </button>
+          }
+        </div>
+      }
+      @if (!detalles()) {
+        @if (json(); as validacion) {
+          @if (validacion.valido) {
+            <span class="pill ok">JSON válido</span>
+          } @else {
+            <button
+              type="button"
+              class="pill bad"
+              (click)="irAlError(ruta)"
+              [title]="validacion.mensaje + '. Clic para ir al error.'"
+            >
+              Error en la línea {{ validacion.linea }}
+            </button>
+          }
+        }
+      }
+      <div class="acciones" role="group" aria-label="Acciones del archivo">
+        @if (esMarkdown() && archivo()) {
+          <button
+            type="button"
+            class="tbtn"
+            title="Imprimir…"
+            aria-label="Imprimir…"
+            [disabled]="imprimiendo()"
+            (click)="imprimirMarkdown()"
+          >
+            <ar-icono nombre="imprimir" [tamano]="14" />
+          </button>
+        }
+        @if (archivo(); as archivo) {
+          @if (conCambios) {
+            <button
+              type="button"
+              class="btn"
+              title="Comparar con la versión guardada"
+              (click)="comparar.guardada(ruta)"
+            >
+              Ver cambios
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [disabled]="archivo.guardando"
+              (click)="store.descartar(ruta)"
+            >
+              Descartar
+            </button>
+            <button
+              type="button"
+              class="btn primary"
+              title="Guardar (⌘S)"
+              [disabled]="archivo.guardando"
+              (click)="store.guardar(ruta)"
+            >
+              {{ archivo.guardando ? 'Guardando…' : 'Guardar' }}
+            </button>
+          }
+          @if (!detalles()) {
+            <button
+              type="button"
+              class="tbtn"
+              title="Buscar y reemplazar (⌘F)"
+              (click)="abrirBusqueda(ruta, false)"
+            >
+              <ar-icono nombre="search" [tamano]="13" />Buscar
+            </button>
+            @if (esJson()) {
+              <button
+                type="button"
+                class="tbtn"
+                title="Formatear (⇧⌥F)"
+                (click)="operarJson(ruta, 'formatear')"
+              >
+                <ar-icono nombre="braces" [tamano]="13" />Formatear
+              </button>
+              <button
+                type="button"
+                class="tbtn"
+                title="Quitar espacios y saltos de línea"
+                (click)="operarJson(ruta, 'minificar')"
+              >
+                Minificar
+              </button>
+            }
+            <span class="vsep"></span>
+          }
+        }
+        <ng-container
+          *ngTemplateOutlet="accionesComunes; context: { $implicit: ruta, texto: !!archivo() }"
+        />
+        <ar-maximizar-panel [panel]="panel()" />
+      </div>
+    </header>
+
+    <ng-container *ngTemplateOutlet="subpestanas" />
+    @if (archivo()?.errorGuardado; as error) {
+      <p class="error-guardado" role="alert">{{ error }}</p>
+    }
+    @if (busqueda(); as panel) {
+      @if (archivo(); as archivo) {
+        <ar-buscar-texto
+          [vista]="editor()?.vista()"
+          [estado]="archivo.editor"
+          [terminoInicial]="panel.termino"
+          [solicitud]="panel.solicitud"
+          [reemplazar]="panel.reemplazar"
+          (alternar)="buscar.set({ ...panel, reemplazar: !panel.reemplazar })"
+          (cerrar)="buscar.set(null)"
+        />
+      }
+    }
+    <div class="cuerpo">
+      @if (detalles()) {
+        <ng-container *ngTemplateOutlet="tablaDetalles" />
+      } @else if (esCertificadoLocal(ruta) && !archivo()) {
+        @if (store.workspaceId(); as workspace) {
+          <ar-visor-certificado [ruta]="ruta" [workspace]="workspace" />
+        }
+      } @else if (tipo() === 'imagen') {
+        <ar-visor-imagen [ruta]="ruta" (medidas)="anotarMedidas(ruta, $event)" />
+      } @else if (tipo() === 'pdf') {
+        <ar-visor-pdf [ruta]="ruta" (paginasLeidas)="anotarPaginas(ruta, $event)" />
+      } @else {
+        @let estado = store.estadoDe(ruta);
+        @switch (estado?.estado) {
+          @case ('cargando') {
+            <p class="aviso">Cargando…</p>
+          }
+          @case ('error') {
+            @let error = estado!;
+            @if (error.estado === 'error') {
+              <div class="guarda" [class.candado]="error.error.codigo === 'protegido'">
+                <ar-icono
+                  [nombre]="error.error.codigo === 'protegido' ? 'lockBig' : 'file'"
+                  [tamano]="22"
+                />
+                <div>
+                  @switch (error.error.codigo) {
+                    @case ('protegido') {
+                      <h3>Archivo protegido</h3>
+                      <p>
+                        Contiene credenciales o llaves. Argos lo muestra en el árbol pero nunca lee
+                        su contenido.
+                      </p>
+                    }
+                    @case ('no_es_texto') {
+                      <h3>No es un archivo de texto</h3>
+                      <p>
+                        El editor admite archivos de texto. Las imágenes y los PDF se abren en sus
+                        propios visores.
+                      </p>
+                    }
+                    @case ('demasiado_grande') {
+                      <h3>Archivo demasiado grande</h3>
+                      <p>{{ error.error.message }}. Más adelante se podrá abrir solo el final.</p>
+                    }
+                    @default {
+                      <h3>No se pudo abrir</h3>
+                      <p>{{ error.error.message }}</p>
+                    }
+                  }
+                </div>
+              </div>
+            }
+          }
+          @default {
+            @if (archivo(); as activo) {
+              <div class="paneles" [class.dividido]="modo() === 'dividido'">
+                @if (modo() !== 'vista') {
+                  <ar-editor [estado]="activo.editor" [alActualizar]="alEditar" />
+                }
+                @if (modo() !== 'codigo') {
+                  <div class="previsualizacion">
+                    @if (esJson()) {
+                      @if (json(); as validacion) {
+                        @if (validacion.valido) {
+                          <ar-arbol-json [documento]="validacion" [texto]="texto() ?? ''" />
+                        } @else {
+                          <div class="guarda json-invalido">
+                            <div>
+                              <h3>JSON inválido</h3>
+                              <p>
+                                {{ validacion.mensaje }} · línea {{ validacion.linea }}, columna
+                                {{ validacion.columna }}
+                              </p>
+                              <button type="button" class="btn" (click)="irAlError(ruta)">
+                                Ir al error
+                              </button>
+                            </div>
+                          </div>
+                        }
+                      } @else {
+                        <p class="aviso">Validando JSON…</p>
+                      }
+                    } @else if (esSvg()) {
+                      <ar-visor-svg [texto]="texto() ?? ''" [nombre]="nombre()" />
+                    } @else if (esDrawio()) {
+                      <ar-visor-drawio
+                        [texto]="texto() ?? ''"
+                        [nombre]="nombre()"
+                        [conCambios]="conCambios"
+                        (cambio)="cambioDiagrama(ruta, $event)"
+                        (guardar)="store.guardar(ruta)"
+                        (verCodigo)="elegirModo('codigo')"
+                      />
+                    } @else if (markdown(); as md) {
+                      <article class="md">
+                        @if (md.propiedades.length) {
+                          <dl class="props">
+                            @for (p of md.propiedades; track $index) {
+                              <dt>{{ p[0] }}</dt>
+                              <dd>{{ p[1] }}</dd>
+                            }
+                          </dl>
+                        }
+                        <div [innerHTML]="md.html"></div>
+                      </article>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          }
+        }
+      }
+    </div>
+  } @else {
+    <div class="vacio">
+      <ar-icono nombre="ojo" [tamano]="40" />
+      <h3>Ningún archivo abierto</h3>
+      <p>Elige un archivo en el árbol o pulsa <kbd>⌘P</kbd> para buscarlo por nombre.</p>
+    </div>
+  }
+</div>
+
+<!-- Comparar (solo texto), copiar ruta, terminal, renombrar y Papelera, como `renderHead`. -->
+<ng-template #accionesComunes let-ruta let-texto="texto">
+  @if (texto) {
+    <button
+      type="button"
+      class="tbtn ic"
+      title="Comparar con otro archivo (también ⌥clic en el árbol)"
+      aria-label="Comparar con otro archivo"
+      aria-haspopup="menu"
+      (click)="abrirMenuComparar(ruta, $event)"
+    >
+      <ar-icono nombre="diff" [tamano]="14" />
+    </button>
+  }
+  <button
+    type="button"
+    class="tbtn ic"
+    title="Copiar la ruta completa"
+    aria-label="Copiar ruta"
+    (click)="copiarRuta(ruta)"
+  >
+    <ar-icono nombre="copy" [tamano]="14" />
+  </button>
+  <button
+    type="button"
+    class="tbtn ic"
+    title="Abrir una terminal en esta carpeta"
+    aria-label="Abrir terminal"
+    (click)="abrirTerminal(ruta)"
+  >
+    <ar-icono nombre="term" [tamano]="14" />
+  </button>
+  @if (ruta) {
+    <button
+      type="button"
+      class="tbtn ic"
+      title="Renombrar (F2)"
+      aria-label="Renombrar"
+      (click)="pedirAlArbol('renombrar', ruta)"
+    >
+      <ar-icono nombre="edit" [tamano]="14" />
+    </button>
+    <button
+      type="button"
+      class="tbtn ic"
+      title="Mover a la Papelera"
+      aria-label="Eliminar"
+      (click)="pedirAlArbol('papelera', ruta)"
+    >
+      <ar-icono nombre="trash" [tamano]="14" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #subpestanas>
+  <div class="subpestanas" role="group" aria-label="Información">
+    <button type="button" [attr.aria-pressed]="!detalles()" (click)="detalles.set(false)">
+      Contenido
+    </button>
+    <button type="button" [attr.aria-pressed]="detalles()" (click)="mostrarDetalles()">
+      Detalles
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #tablaDetalles>
+  <dl class="detalles">
+    @for (fila of filasDetalles(); track fila[0]) {
+      <dt>{{ fila[0] }}</dt>
+      <dd>{{ fila[1] }}</dd>
+    }
+  </dl>
+</ng-template>
+
+@if (menuComparar(); as menu) {
+  <ar-menu-contextual
+    [items]="itemsComparar()"
+    [titulo]="tituloComparar()"
+    [x]="menu.x"
+    [y]="menu.y"
+    (elegido)="elegirComparar($event)"
+    (cerrar)="menuComparar.set(null)"
+  />
+}
+
+<ar-menu-elemento [(abierto)]="menuElemento" />

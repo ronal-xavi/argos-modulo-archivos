@@ -1,0 +1,356 @@
+@use '../../../../styles/documento-markdown' as documento;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  background: var(--win);
+}
+
+.cab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.sucio {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  flex: none;
+  background: var(--accent);
+}
+
+.nombre {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+  color: var(--fg);
+
+  ar-icono {
+    color: var(--muted);
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.cuerpo {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--code-bg);
+  user-select: text;
+}
+
+.md {
+  background: var(--win);
+  min-height: 100%;
+  padding: 22px 28px 40px;
+  font-size: var(--md-fs);
+  line-height: 1.65;
+
+  > :not(div),
+  > div > :not(table) {
+    max-width: var(--md-ancho);
+  }
+
+  ::ng-deep {
+    @include documento.contenido;
+
+    table {
+      display: table;
+      inline-size: 100%;
+    }
+
+    :is(th, td) {
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+.props {
+  @include documento.propiedades;
+}
+
+.aviso {
+  padding: 18px;
+  color: var(--muted);
+}
+
+.guarda {
+  margin: 28px auto;
+  max-width: 460px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--win);
+  display: flex;
+  gap: 14px;
+
+  > ar-icono {
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  &.candado > ar-icono {
+    color: var(--lock);
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.vacio {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  color: var(--muted);
+  padding: 24px;
+
+  ar-icono {
+    color: var(--faint);
+  }
+
+  h3 {
+    margin: 6px 0 0;
+    color: var(--fg);
+    font-size: 15px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+  }
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.error-guardado {
+  color: var(--bad);
+  background: var(--panel);
+  margin: 0;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.paneles {
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+
+  &.dividido {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .previsualizacion {
+      border-inline-start: 1px solid var(--line);
+    }
+  }
+}
+
+.previsualizacion {
+  overflow: auto;
+  background: var(--win);
+}
+
+.subpestanas {
+  display: flex;
+  gap: 2px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+
+  button {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: none;
+    color: var(--muted);
+    padding: 8px 10px;
+    font-size: 12.5px;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-bottom-color: var(--accent);
+      color: var(--fg);
+      font-weight: 600;
+    }
+  }
+}
+
+.detalles {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-content: start;
+  gap: 9px 18px;
+  margin: 0;
+  padding: 16px 18px;
+  min-height: 100%;
+  background: var(--win);
+  font-size: 13px;
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--f-mono);
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+}
+
+button.pill {
+  border: 0;
+  cursor: pointer;
+}
+
+.vsep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--line);
+  margin: 2px;
+}
+
+.tbtn.ic {
+  padding: 4px 6px;
+}
+
+.nombre .ico-carpeta {
+  display: grid;
+
+  ar-icono {
+    color: var(--accent);
+  }
+}
+
+/* Vista de carpeta, como `.folderview` de la maqueta. */
+.carpeta-vista {
+  min-height: 100%;
+  padding: 16px 18px;
+  background: var(--win);
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+  }
+
+  p {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--fg);
+  cursor: pointer;
+  font-size: 12.5px;
+  text-align: left;
+
+  &:hover {
+    border-color: var(--sel-line);
+  }
+
+  ar-icono {
+    flex: none;
+    color: var(--muted);
+  }
+
+  &.dir ar-icono {
+    color: var(--accent);
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Como `.jsonerr` de la maqueta: ocupa el ancho del panel y el mensaje va en `--fg`.
+.json-invalido {
+  margin: 18px;
+  max-width: none;
+  padding: 12px 14px;
+  border-color: color-mix(in srgb, var(--bad) 40%, var(--line));
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--bad) 7%, var(--win));
+
+  h3 {
+    margin-bottom: 10px;
+    color: var(--bad);
+    font-size: 13px;
+  }
+  p {
+    color: var(--fg);
+  }
+  button {
+    margin-top: 10px;
+  }
+}
+
+// Arrastrar archivos y carpetas a la cuadrícula.
+.rejilla.destino {
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+}
+
+.tile.destino {
+  border-color: var(--accent);
+  border-style: dashed;
+  background: var(--accent-soft);
+}

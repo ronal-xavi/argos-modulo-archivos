@@ -1,0 +1,9 @@
+pub mod archivos;
+pub mod buscar;
+pub mod comparar;
+pub mod editar;
+pub mod marcas_git;
+pub mod operaciones;
+pub mod repos;
+pub mod vigilancia;
+pub mod visores;

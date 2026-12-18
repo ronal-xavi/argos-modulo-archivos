@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  min-height: 100%;
+  background: var(--win);
+}
+
+.arbol {
+  padding: 16px 18px;
+  font: var(--code-fs) / 1.6 var(--code-font);
+  color: var(--faint);
+}
+
+.clave,
+.expansor {
+  padding: 0;
+  color: var(--lock);
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.clave:hover {
+  text-decoration: underline;
+}
+
+.expansor {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-end: 4px;
+  color: var(--faint);
+}
+
+.nodo {
+  overflow-wrap: anywhere;
+}
+
+.valor[data-tipo='String'] {
+  color: var(--ok);
+}
+.valor[data-tipo='Number'] {
+  color: var(--info);
+}
+.valor:is([data-tipo='True'], [data-tipo='False'], [data-tipo='Null']) {
+  color: var(--accent);
+}
+.aviso {
+  color: var(--muted);
+}
+.aviso:empty {
+  margin: 0;
+}

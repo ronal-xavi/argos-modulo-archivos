@@ -1,0 +1,17 @@
+{
+  "id": "argos.archivos",
+  "publisher": "argos",
+  "version": "2.0.0",
+  "api": "^2.0.0",
+  "core": ">=0.3.0 <1.0.0",
+  "title": "Archivos",
+  "description": "Explora carpetas, edita texto y previsualiza documentos del workspace.",
+  "icon": "recursos/icono.svg",
+  "ui": { "element": "argos-archivos", "entry": "ui/main.js" },
+  "backend": { "kind": "sidecar", "entry": "backend/argos-archivos" },
+  "contributes": {
+    "sidebar": [{ "id": "archivos", "label": "Archivos" }]
+  },
+  "activation": ["onOpen"],
+  "permissions": ["workspace.read", "workspace.write", "process.spawn"]
+}

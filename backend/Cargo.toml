@@ -1,0 +1,28 @@
+[package]
+name = "argos-archivos"
+version = "2.0.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "argos-archivos"
+path = "src/main.rs"
+
+[dependencies]
+argos-sidecar = { git = "https://github.com/ronal-xavi/argos-sdk", tag = "v2.1.0" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+base64 = "0.22"
+encoding_rs = "0.8"
+chardetng = "0.1"
+ignore = "0.4"
+trash = "5"
+notify = "8"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+strip = true
+lto = "thin"

@@ -1,0 +1,205 @@
+:host {
+  display: block;
+  flex: none;
+}
+
+.barra {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+
+.pestana {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-width: 0;
+  max-width: 230px;
+  height: var(--tab-h);
+  padding: 0 5px 0 12px;
+  border-right: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+
+  &:hover {
+    background: var(--raised);
+    color: var(--fg);
+  }
+
+  &[aria-selected='true'] {
+    height: calc(var(--tab-h) + 1px);
+    margin-bottom: -1px;
+    background: var(--win);
+    color: var(--fg);
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &.previa .nm {
+    font-style: italic;
+  }
+
+  &.fijada {
+    padding-right: 6px;
+  }
+
+  // Separador después de la última fijada.
+  &.fijada.sep {
+    border-right: 2px solid var(--line);
+  }
+
+  &.arrastrada {
+    opacity: 0.4;
+  }
+}
+
+.ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.nm {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 36px;
+  flex: 0 1 auto;
+}
+
+.carpeta {
+  flex: 0 100 auto;
+  min-width: 0;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.x,
+.pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.x {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  opacity: 0;
+
+  &:hover {
+    background: var(--line);
+    color: var(--fg);
+  }
+
+  .xi {
+    display: grid;
+  }
+}
+
+.pestana:hover .x,
+.pestana[aria-selected='true'] .x,
+.pestana:focus-visible .x,
+.x:focus-visible {
+  opacity: 1;
+}
+
+// Con cambios sin guardar, el punto reemplaza a la ×; al pasar el mouse o con el foco vuelve la ×.
+.cambio {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+}
+
+.sucia .x {
+  opacity: 1;
+
+  .xi {
+    display: none;
+  }
+}
+
+.sucia:hover .x,
+.sucia:focus-visible .x,
+.sucia .x:focus-visible {
+  .cambio {
+    display: none;
+  }
+  .xi {
+    display: grid;
+  }
+}
+
+.pin {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-xs);
+  color: var(--accent);
+
+  &:hover {
+    background: var(--line);
+  }
+
+  .cambio {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 7px;
+    height: 7px;
+    box-shadow: 0 0 0 2px var(--panel);
+  }
+}
+
+.confirmacion {
+  width: min(440px, 90vw);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--win);
+  color: var(--fg);
+  box-shadow: var(--shadow-float);
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--term-bg) 40%, transparent);
+  }
+  h2 {
+    margin: 0;
+  }
+  p {
+    overflow-wrap: anywhere;
+  }
+  .error {
+    color: var(--bad);
+  }
+}
+
+.botones {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
