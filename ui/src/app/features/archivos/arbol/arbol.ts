@@ -568,6 +568,8 @@ export class Arbol {
 
   /** Navegación del árbol acorde al patrón de teclado ARIA tree. */
   protected teclaArbol(ev: KeyboardEvent, ruta: string, carpeta: boolean, abierta: boolean): void {
+    // Con un menú abierto, las flechas y Enter son del menú.
+    if (this.menu() || this.menuVacio()) return;
     const actual = ev.currentTarget as HTMLElement;
     const elementos = [
       ...this.elemento.nativeElement.querySelectorAll<HTMLElement>('[role="treeitem"]'),

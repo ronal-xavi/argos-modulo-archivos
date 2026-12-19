@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.1.2
+
+- Las flechas recorren el menú contextual aunque el foco siga en la fila que lo abrió (⌘N, ⇧F10). Con un menú abierto, el árbol ya no mueve la selección con las flechas.
+
 ## 2.1.1
 
 - ⌘N (o Ctrl+N) con el foco en el explorador abre el menú contextual del elemento seleccionado, el mismo del clic derecho, y se recorre con las flechas. Sin selección, abre el del espacio vacío. Sustituye a la barra de Crear de la 2.1.0.

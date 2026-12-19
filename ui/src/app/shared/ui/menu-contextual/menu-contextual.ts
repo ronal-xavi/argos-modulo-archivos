@@ -37,7 +37,9 @@ export interface ItemMenu {
   imports: [Icono],
   host: {
     '(document:pointerdown)': 'clicFuera($event)',
-    '(keydown)': 'teclado($event)',
+    // En el documento: aunque el foco siga en la fila que abrió el menú (⌘N, ⇧F10),
+    // las flechas lo recorren.
+    '(document:keydown)': 'teclado($event)',
     '(document:keydown.escape)': 'cerrar.emit()',
     '(window:blur)': 'cerrar.emit()',
     '[style.left.px]': 'izquierda()',
@@ -213,6 +215,10 @@ export class MenuContextual {
       this.mantenerEnPantalla();
       this.primero()?.focus();
     });
+    // Respaldo: si el foco no entró (lo recupera quien abrió el menú), se intenta otra vez.
+    setTimeout(() => {
+      if (!this.elemento.nativeElement.contains(document.activeElement)) this.primero()?.focus();
+    });
   }
 
   protected elegir(item: ItemMenu): void {
@@ -233,6 +239,7 @@ export class MenuContextual {
   }
 
   protected teclado(ev: KeyboardEvent): void {
+    if (ev.defaultPrevented || ev.isComposing) return;
     const botones = this.botones();
     const enfocado = botones.indexOf(document.activeElement as HTMLButtonElement);
     const moverA = (i: number) => botones[(i + botones.length) % botones.length]?.focus();
