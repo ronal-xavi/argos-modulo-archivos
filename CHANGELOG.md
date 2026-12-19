@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.1.1
+
+- ⌘N (o Ctrl+N) con el foco en el explorador abre el menú contextual del elemento seleccionado, el mismo del clic derecho, y se recorre con las flechas. Sin selección, abre el del espacio vacío. Sustituye a la barra de Crear de la 2.1.0.
+- `arbol.ts` y `arbol.html` recuperan el formato del repositorio (la 2.1.0 los reformateó por completo).
+
 ## 2.1.0
 
 - Clic derecho en el espacio vacío del explorador: Nuevo archivo, Nueva carpeta y Refrescar en la raíz del workspace, como en VS Code.

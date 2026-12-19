@@ -103,7 +103,7 @@
     background: var(--raised);
   }
 
-  &[aria-selected="true"] {
+  &[aria-selected='true'] {
     background: var(--sel);
     box-shadow: inset 2px 0 0 var(--sel-line);
   }
@@ -229,7 +229,7 @@
     outline: none;
   }
 
-  &:has(.edicion[aria-invalid="true"]) .edicion {
+  &:has(.edicion[aria-invalid='true']) .edicion {
     border-color: var(--bad);
   }
 }

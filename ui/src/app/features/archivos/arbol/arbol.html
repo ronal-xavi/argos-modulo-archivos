@@ -4,7 +4,7 @@
     <button
       type="button"
       class="tbtn"
-      title="Crear archivo o carpeta (⌘N)"
+      title="Crear archivo o carpeta"
       aria-label="Crear archivo o carpeta"
       [attr.aria-expanded]="menuNuevo()"
       (click)="menuNuevo.set(!menuNuevo())"
@@ -21,13 +21,7 @@
       <ar-icono nombre="mod_config" [tamano]="16" />
     </button>
   </div>
-  <div
-    #barraNueva
-    class="herr"
-    tabindex="-1"
-    [hidden]="!menuNuevo()"
-    (keydown.escape)="menuNuevo.set(false)"
-  >
+  <div class="herr" tabindex="-1" [hidden]="!menuNuevo()" (keydown.escape)="menuNuevo.set(false)">
     <button
       class="tbtn"
       type="button"
@@ -94,9 +88,9 @@
       />
     </div>
     @if (errorEdicion(); as error) {
-    <p id="error-edicion" class="error" role="alert" [style.--d]="nivel + 1">
-      {{ error }}
-    </p>
+      <p id="error-edicion" class="error" role="alert" [style.--d]="nivel + 1">
+        {{ error }}
+      </p>
     }
   </ng-template>
 
@@ -110,83 +104,88 @@
     data-soltar=""
     [class.destino-raiz]="arrastre.destino() === ''"
   >
-    @if (resultadosVisibles(); as lista) { @for (r of lista; track r.ruta) {
-    <button
-      class="fila"
-      type="button"
-      role="treeitem"
-      [tabIndex]="indicePestana(r.ruta)"
-      style="--d: 0"
-      [attr.data-ruta]="r.ruta"
-      aria-level="1"
-      [attr.aria-selected]="store.seleccion() === r.ruta"
-      (focus)="store.seleccion.set(r.ruta)"
-      (keydown)="teclaArbol($event, r.ruta, false, false)"
-      (click)="store.abrir(r.ruta, true)"
-      (dblclick)="store.abrir(r.ruta, false)"
-    >
-      <span class="ico"
-        ><ar-icono-archivo [nombre]="r.nombre" [tamano]="15"
-      /></span>
-      <span class="nm">{{ r.nombre }}</span>
-      <span class="ruta">{{ carpetaDe(r.ruta) }}</span>
-      <ng-container
-        [ngTemplateOutlet]="marcaFila"
-        [ngTemplateOutletContext]="{
+    @if (resultadosVisibles(); as lista) {
+      @for (r of lista; track r.ruta) {
+        <button
+          class="fila"
+          type="button"
+          role="treeitem"
+          [tabIndex]="indicePestana(r.ruta)"
+          style="--d: 0"
+          [attr.data-ruta]="r.ruta"
+          aria-level="1"
+          [attr.aria-selected]="store.seleccion() === r.ruta"
+          (focus)="store.seleccion.set(r.ruta)"
+          (keydown)="teclaArbol($event, r.ruta, false, false)"
+          (click)="store.abrir(r.ruta, true)"
+          (dblclick)="store.abrir(r.ruta, false)"
+        >
+          <span class="ico"><ar-icono-archivo [nombre]="r.nombre" [tamano]="15" /></span>
+          <span class="nm">{{ r.nombre }}</span>
+          <span class="ruta">{{ carpetaDe(r.ruta) }}</span>
+          <ng-container
+            [ngTemplateOutlet]="marcaFila"
+            [ngTemplateOutletContext]="{
               marca: marcaDe({ ruta: r.ruta, tipo: 'archivo', protegido: false }, false),
             }"
-      />
-    </button>
-    } @empty {
-    <p class="nota">Ningún archivo coincide con «{{ consulta() }}».</p>
-    } } @else { @if (edicion(); as e) { @if (e.tipo !== 'renombrar' && e.carpeta
-    === '') {
-    <ng-container
-      [ngTemplateOutlet]="filaNueva"
-      [ngTemplateOutletContext]="{ nivel: 0, tipo: e.tipo, valor: '' }"
-    />
-    } } @for (fila of store.filas(); track fila.entrada.ruta) { @if (edicion();
-    as e) { @if (e.tipo === 'renombrar' && e.ruta === fila.entrada.ruta) {
-    <ng-container
-      [ngTemplateOutlet]="filaNueva"
-      [ngTemplateOutletContext]="{
+          />
+        </button>
+      } @empty {
+        <p class="nota">Ningún archivo coincide con «{{ consulta() }}».</p>
+      }
+    } @else {
+      @if (edicion(); as e) {
+        @if (e.tipo !== 'renombrar' && e.carpeta === '') {
+          <ng-container
+            [ngTemplateOutlet]="filaNueva"
+            [ngTemplateOutletContext]="{ nivel: 0, tipo: e.tipo, valor: '' }"
+          />
+        }
+      }
+      @for (fila of store.filas(); track fila.entrada.ruta) {
+        @if (edicion(); as e) {
+          @if (e.tipo === 'renombrar' && e.ruta === fila.entrada.ruta) {
+            <ng-container
+              [ngTemplateOutlet]="filaNueva"
+              [ngTemplateOutletContext]="{
                 nivel: fila.nivel,
                 tipo: fila.entrada.tipo,
                 valor: fila.entrada.nombre,
               }"
-    />
-    } @else {
-    <ng-container
-      [ngTemplateOutlet]="filaNormal"
-      [ngTemplateOutletContext]="{ fila: fila }"
-    />
-    } @if (e.tipo !== 'renombrar' && fila.abierta && e.carpeta ===
-    fila.entrada.ruta) {
-    <ng-container
-      [ngTemplateOutlet]="filaNueva"
-      [ngTemplateOutletContext]="{ nivel: fila.nivel + 1, tipo: e.tipo, valor: '' }"
-    />
-    } } @else {
-    <ng-container
-      [ngTemplateOutlet]="filaNormal"
-      [ngTemplateOutletContext]="{ fila: fila }"
-    />
-    } @if (fila.abierta && store.erroresCarpeta()[fila.entrada.ruta]; as error)
-    {
-    <p class="error" [style.--d]="fila.nivel + 1">{{ error }}</p>
-    } } @empty { @if (store.erroresCarpeta()['']; as error) {
-    <p class="error" style="--d: 0">{{ error }}</p>
-    } @else if (store.raizCargada() && !edicion()) {
-    <p class="nota">La carpeta está vacía.</p>
-    } } }
+            />
+          } @else {
+            <ng-container
+              [ngTemplateOutlet]="filaNormal"
+              [ngTemplateOutletContext]="{ fila: fila }"
+            />
+          }
+          @if (e.tipo !== 'renombrar' && fila.abierta && e.carpeta === fila.entrada.ruta) {
+            <ng-container
+              [ngTemplateOutlet]="filaNueva"
+              [ngTemplateOutletContext]="{ nivel: fila.nivel + 1, tipo: e.tipo, valor: '' }"
+            />
+          }
+        } @else {
+          <ng-container
+            [ngTemplateOutlet]="filaNormal"
+            [ngTemplateOutletContext]="{ fila: fila }"
+          />
+        }
+        @if (fila.abierta && store.erroresCarpeta()[fila.entrada.ruta]; as error) {
+          <p class="error" [style.--d]="fila.nivel + 1">{{ error }}</p>
+        }
+      } @empty {
+        @if (store.erroresCarpeta()['']; as error) {
+          <p class="error" style="--d: 0">{{ error }}</p>
+        } @else if (store.raizCargada() && !edicion()) {
+          <p class="nota">La carpeta está vacía.</p>
+        }
+      }
+    }
   </div>
   <div class="tree-foot">
     <label
-      ><input
-        type="checkbox"
-        [checked]="verOcultos()"
-        (change)="alternarOcultos()"
-      />
+      ><input type="checkbox" [checked]="verOcultos()" (change)="alternarOcultos()" />
       Ocultos</label
     ><button
       class="tbtn"
@@ -201,37 +200,47 @@
 </div>
 
 <ng-template #marcaFila let-marca="marca">
-  @if (marca) { @switch (marca.tipo) { @case ('elegido') {
-  <span class="elegido" title="Elegido para comparar después"
-    ><ar-icono nombre="pick" [tamano]="13"
-  /></span>
-  } @case ('sucio') {
-  <span
-    class="sucio"
-    role="img"
-    aria-label="Cambios sin guardar"
-    title="Cambios sin guardar"
-  ></span>
-  } @case ('candado') {
-  <span class="candado" title="Contenido protegido"
-    ><ar-icono nombre="lock" [tamano]="13"
-  /></span>
-  } @case ('git') { @if (marca.tipo === 'git') {
-  <span
-    class="git"
-    [class.m]="marca.letra === 'M'"
-    [class.a]="marca.letra === 'A'"
-    [attr.title]="marca.letra === 'M' ? 'Modificado en Git' : 'Nuevo en Git'"
-    >{{ marca.letra }}</span
-  >
-  } } @case ('contiene') {
-  <span
-    class="gdot"
-    role="img"
-    aria-label="Contiene cambios sin confirmar"
-    title="Contiene cambios sin confirmar"
-  ></span>
-  } } }
+  @if (marca) {
+    @switch (marca.tipo) {
+      @case ('elegido') {
+        <span class="elegido" title="Elegido para comparar después"
+          ><ar-icono nombre="pick" [tamano]="13"
+        /></span>
+      }
+      @case ('sucio') {
+        <span
+          class="sucio"
+          role="img"
+          aria-label="Cambios sin guardar"
+          title="Cambios sin guardar"
+        ></span>
+      }
+      @case ('candado') {
+        <span class="candado" title="Contenido protegido"
+          ><ar-icono nombre="lock" [tamano]="13"
+        /></span>
+      }
+      @case ('git') {
+        @if (marca.tipo === 'git') {
+          <span
+            class="git"
+            [class.m]="marca.letra === 'M'"
+            [class.a]="marca.letra === 'A'"
+            [attr.title]="marca.letra === 'M' ? 'Modificado en Git' : 'Nuevo en Git'"
+            >{{ marca.letra }}</span
+          >
+        }
+      }
+      @case ('contiene') {
+        <span
+          class="gdot"
+          role="img"
+          aria-label="Contiene cambios sin confirmar"
+          title="Contiene cambios sin confirmar"
+        ></span>
+      }
+    }
+  }
 </ng-template>
 
 <ng-template #filaNormal let-fila="fila">
@@ -265,7 +274,7 @@
   >
     <span class="chev">
       @if (fila.entrada.tipo === 'carpeta') {
-      <ar-icono [nombre]="fila.abierta ? 'chevD' : 'chevR'" [tamano]="10" />
+        <ar-icono [nombre]="fila.abierta ? 'chevD' : 'chevR'" [tamano]="10" />
       }
     </span>
     <span class="ico"
@@ -284,50 +293,48 @@
 </ng-template>
 
 @if (menu(); as abierto) {
-<ar-menu-contextual
-  [items]="itemsMenu()"
-  [titulo]="abierto.entrada.nombre"
-  [x]="abierto.x"
-  [y]="abierto.y"
-  (elegido)="elegirEnMenu($event)"
-  (cerrar)="cerrarMenu()"
-/>
-} @if (menuVacio(); as vacio) {
-<ar-menu-contextual
-  [items]="itemsMenuVacio"
-  titulo="Raíz del workspace"
-  [x]="vacio.x"
-  [y]="vacio.y"
-  (elegido)="elegirEnMenuVacio($event)"
-  (cerrar)="menuVacio.set(null)"
-/>
-} @if (papelera(); as entrada) {
-<dialog
-  #dialogoPapelera
-  class="confirmacion"
-  aria-labelledby="papelera-titulo"
-  (cancel)="cancelarPapelera()"
->
-  <h2 id="papelera-titulo">Mover a la Papelera</h2>
-  <p>
-    «{{ entrada.nombre }}» @if (entrada.tipo === 'carpeta') { y todo su
-    contenido } se moverá a la Papelera. Podrás recuperarlo desde allí.
-  </p>
-  @if (errorPapelera(); as mensaje) {
-  <p class="error-dialogo" role="alert">{{ mensaje }}</p>
-  }
-  <div class="botones">
-    <button type="button" class="btn" autofocus (click)="cancelarPapelera()">
-      Cancelar
-    </button>
-    <button
-      type="button"
-      class="btn danger"
-      [disabled]="ocupado()"
-      (click)="confirmarPapelera()"
-    >
-      Mover a la Papelera
-    </button>
-  </div>
-</dialog>
+  <ar-menu-contextual
+    [items]="itemsMenu()"
+    [titulo]="abierto.entrada.nombre"
+    [x]="abierto.x"
+    [y]="abierto.y"
+    (elegido)="elegirEnMenu($event)"
+    (cerrar)="cerrarMenu()"
+  />
+}
+@if (menuVacio(); as vacio) {
+  <ar-menu-contextual
+    [items]="itemsMenuVacio"
+    titulo="Raíz del workspace"
+    [x]="vacio.x"
+    [y]="vacio.y"
+    (elegido)="elegirEnMenuVacio($event)"
+    (cerrar)="menuVacio.set(null)"
+  />
+}
+@if (papelera(); as entrada) {
+  <dialog
+    #dialogoPapelera
+    class="confirmacion"
+    aria-labelledby="papelera-titulo"
+    (cancel)="cancelarPapelera()"
+  >
+    <h2 id="papelera-titulo">Mover a la Papelera</h2>
+    <p>
+      «{{ entrada.nombre }}»
+      @if (entrada.tipo === 'carpeta') {
+        y todo su contenido
+      }
+      se moverá a la Papelera. Podrás recuperarlo desde allí.
+    </p>
+    @if (errorPapelera(); as mensaje) {
+      <p class="error-dialogo" role="alert">{{ mensaje }}</p>
+    }
+    <div class="botones">
+      <button type="button" class="btn" autofocus (click)="cancelarPapelera()">Cancelar</button>
+      <button type="button" class="btn danger" [disabled]="ocupado()" (click)="confirmarPapelera()">
+        Mover a la Papelera
+      </button>
+    </div>
+  </dialog>
 }
