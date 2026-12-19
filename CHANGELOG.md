@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.1.4
+
+- El menú contextual se recorre con las flechas de verdad: la opción resaltada ya no depende del foco del navegador, que WebKit no siempre pintaba ni conservaba al abrir con ⌘N. ↑↓ (con vuelta), Inicio/Fin, → y ← para los submenús, Enter o Espacio para elegir, Tab o Esc para cerrar. El ratón y el teclado comparten el mismo resaltado.
+
 ## 2.1.3
 
 - Buscar (⌘F) en la Vista de un markdown ya no pasa al modo Dividido: busca en el documento renderizado, resalta las coincidencias y salta entre ellas con Enter, ⇧Enter, ⌘G y ⇧⌘G. Reemplazar (⌥⌘F) sigue abriendo el código, porque necesita el editor.

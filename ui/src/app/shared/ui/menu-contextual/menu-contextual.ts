@@ -59,6 +59,7 @@ export interface ItemMenu {
             type="button"
             role="menuitem"
             class="item"
+            [class.activo]="activa() === item.id"
             [attr.data-id]="item.id"
             [disabled]="item.deshabilitado"
             [attr.title]="item.motivo ?? null"
@@ -87,10 +88,12 @@ export interface ItemMenu {
                   type="button"
                   role="menuitem"
                   class="item"
+                  [class.activo]="activa() === hijo.id"
                   [attr.data-id]="hijo.id"
                   [disabled]="hijo.deshabilitado"
                   [attr.title]="hijo.motivo ?? null"
                   (click)="elegir(hijo)"
+                  (mouseenter)="hijo.deshabilitado || activa.set(hijo.id)"
                 >
                   <span class="ico">
                     @if (hijo.icono) {
@@ -155,13 +158,14 @@ export interface ItemMenu {
       text-align: left;
       cursor: pointer;
 
-      &:hover:not([disabled]),
+      &.activo,
       &:focus-visible,
       &[aria-expanded='true'] {
         background: var(--sel);
         outline: none;
       }
       /* La maqueta solo usa el fondo; AGENTS.md exige además el foco de 2 px. */
+      &.activo,
       &:focus-visible {
         box-shadow: inset 0 0 0 2px var(--accent);
       }
@@ -206,6 +210,11 @@ export class MenuContextual {
 
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly submenu = signal<string | null>(null);
+  /**
+   * Opción resaltada. No depende del foco: WebKit no siempre pinta :focus-visible cuando el
+   * foco se mueve por código, y quien abre el menú (⌘N, ⇧F10) puede conservarlo.
+   */
+  protected readonly activa = signal<string | null>(null);
   private readonly ajuste = signal<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
   protected readonly izquierda = computed(() => this.x() + this.ajuste().dx);
   protected readonly arriba = computed(() => this.y() + this.ajuste().dy);
@@ -213,11 +222,7 @@ export class MenuContextual {
   constructor() {
     afterNextRender(() => {
       this.mantenerEnPantalla();
-      this.primero()?.focus();
-    });
-    // Respaldo: si el foco no entró (lo recupera quien abrió el menú), se intenta otra vez.
-    setTimeout(() => {
-      if (!this.elemento.nativeElement.contains(document.activeElement)) this.primero()?.focus();
+      this.activar(this.primero());
     });
   }
 
@@ -232,6 +237,26 @@ export class MenuContextual {
 
   protected alEntrar(item: ItemMenu): void {
     this.submenu.set(item.hijos && !item.deshabilitado ? item.id : null);
+    if (!item.deshabilitado) this.activa.set(item.id);
+  }
+
+  /** Resalta el botón y le da el foco (si el navegador lo acepta; el resaltado no depende de ello). */
+  private activar(boton: HTMLButtonElement | undefined): void {
+    if (!boton) return;
+    this.activa.set(boton.dataset['id'] ?? null);
+    boton.focus({ preventScroll: true });
+    boton.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  /** Busca una opción por su id, también dentro de los submenús. */
+  private itemDe(id: string | null): ItemMenu | undefined {
+    if (!id) return undefined;
+    for (const item of this.items()) {
+      if (item.id === id) return item;
+      const hijo = item.hijos?.find((h) => h.id === id);
+      if (hijo) return hijo;
+    }
+    return undefined;
   }
 
   protected clicFuera(ev: Event): void {
@@ -241,8 +266,8 @@ export class MenuContextual {
   protected teclado(ev: KeyboardEvent): void {
     if (ev.defaultPrevented || ev.isComposing) return;
     const botones = this.botones();
-    const enfocado = botones.indexOf(document.activeElement as HTMLButtonElement);
-    const moverA = (i: number) => botones[(i + botones.length) % botones.length]?.focus();
+    const enfocado = botones.findIndex((b) => b.dataset['id'] === this.activa());
+    const moverA = (i: number) => this.activar(botones[(i + botones.length) % botones.length]);
     switch (ev.key) {
       case 'ArrowDown':
         moverA(enfocado + 1);
@@ -257,10 +282,10 @@ export class MenuContextual {
         moverA(-1);
         break;
       case 'ArrowRight': {
-        const item = this.itemEnfocado();
+        const item = this.itemDe(this.activa());
         if (item?.hijos && !item.deshabilitado) {
           this.submenu.set(item.id);
-          setTimeout(() => this.botonesDeSubmenu()[0]?.focus());
+          setTimeout(() => this.activar(this.botonesDeSubmenu()[0]));
         }
         break;
       }
@@ -268,8 +293,18 @@ export class MenuContextual {
         const abierto = this.submenu();
         if (abierto) {
           this.submenu.set(null);
-          setTimeout(() => this.botonDe(abierto)?.focus());
+          setTimeout(() => this.activar(this.botonDe(abierto)));
         }
+        break;
+      }
+      case 'Enter':
+      case ' ': {
+        const item = this.itemDe(this.activa());
+        if (!item) return;
+        if (item.hijos) {
+          this.submenu.set(item.id);
+          setTimeout(() => this.activar(this.botonesDeSubmenu()[0]));
+        } else this.elegir(item);
         break;
       }
       case 'Tab':
@@ -279,6 +314,7 @@ export class MenuContextual {
         return;
     }
     ev.preventDefault();
+    ev.stopPropagation();
   }
 
   private botones(): HTMLButtonElement[] {
@@ -290,7 +326,7 @@ export class MenuContextual {
     );
     const enSubmenu = this.botonesDeSubmenu();
     // Con el foco dentro del submenú, las flechas recorren solo el submenú.
-    if (sub && enSubmenu.includes(document.activeElement as HTMLButtonElement)) return enSubmenu;
+    if (sub && enSubmenu.some((b) => b.dataset['id'] === this.activa())) return enSubmenu;
     return todos.filter((b) => !b.closest('.sub'));
   }
 
@@ -305,11 +341,6 @@ export class MenuContextual {
   private botonDe(id: string): HTMLButtonElement | undefined {
     const botones = this.elemento.nativeElement.querySelectorAll<HTMLButtonElement>('button.item');
     return Array.from(botones).find((b) => b.dataset['id'] === id);
-  }
-
-  private itemEnfocado(): ItemMenu | undefined {
-    const id = (document.activeElement as HTMLElement | null)?.dataset['id'];
-    return this.items().find((i) => i.id === id);
   }
 
   private primero(): HTMLButtonElement | undefined {
