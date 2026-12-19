@@ -1,6 +1,6 @@
-import { ConfiguracionService } from '../../configuracion/configuracion.service';
-import { NgTemplateOutlet } from '@angular/common';
-import { IconoArchivo } from '../icono-archivo';
+import { ConfiguracionService } from "../../configuracion/configuracion.service";
+import { NgTemplateOutlet } from "@angular/common";
+import { IconoArchivo } from "../icono-archivo";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,34 +11,41 @@ import {
   signal,
   untracked,
   viewChild,
-} from '@angular/core';
-import { IpcService } from '../../../core/ipc/ipc.service';
-import { Coincidencia, Entrada, ErrorArgos } from '../../../core/ipc/tipos';
-import { PreferenciasService } from '../../../core/preferencias/preferencias.service';
-import { Icono } from '../../../shared/ui/icono/icono';
-import { AvisosService } from '../../../shell/avisos.service';
-import { ArchivosStore, Fila, PedidoArbol } from '../archivos.store';
-import { AccionesElemento } from '../operaciones/acciones-elemento';
-import { esTeclaMenu } from '../operaciones/menu-elemento';
-import { esEntorno, iconoDe } from '../iconos-archivo';
-import { errorDeNombre, carpetaDe } from '../operaciones/nombre';
-import { OperacionesService } from '../operaciones/operaciones.service';
-import { VigilanciaService } from '../operaciones/vigilancia.service';
-import { ArrastreArchivosService } from '../operaciones/arrastre-archivos';
-import { CompararService } from '../comparar/comparar.service';
-import { ItemMenu, MenuContextual } from '../../../shared/ui/menu-contextual/menu-contextual';
-import { MaximizarPanel, PanelMaximizable } from '../../../shell/maximizar-panel';
-import { RevelarService } from './revelar';
-import { MarcaGit, MarcasGitService } from './marcas-git.service';
+} from "@angular/core";
+import { IpcService } from "../../../core/ipc/ipc.service";
+import { Coincidencia, Entrada, ErrorArgos } from "../../../core/ipc/tipos";
+import { PreferenciasService } from "../../../core/preferencias/preferencias.service";
+import { Icono } from "../../../shared/ui/icono/icono";
+import { AvisosService } from "../../../shell/avisos.service";
+import { ArchivosStore, Fila, PedidoArbol } from "../archivos.store";
+import { AccionesElemento } from "../operaciones/acciones-elemento";
+import { esTeclaMenu } from "../operaciones/menu-elemento";
+import { esEntorno, iconoDe } from "../iconos-archivo";
+import { errorDeNombre, carpetaDe } from "../operaciones/nombre";
+import { OperacionesService } from "../operaciones/operaciones.service";
+import { VigilanciaService } from "../operaciones/vigilancia.service";
+import { ArrastreArchivosService } from "../operaciones/arrastre-archivos";
+import { CompararService } from "../comparar/comparar.service";
+import {
+  ItemMenu,
+  MenuContextual,
+} from "../../../shared/ui/menu-contextual/menu-contextual";
+import {
+  MaximizarPanel,
+  PanelMaximizable,
+} from "../../../shell/maximizar-panel";
+import { RevelarService } from "./revelar";
+import { MarcaGit, MarcasGitService } from "./marcas-git.service";
 
 /** Lo que se está escribiendo en una fila del árbol. */
 type Edicion =
-  | { tipo: 'archivo' | 'carpeta'; carpeta: string }
-  | { tipo: 'renombrar'; ruta: string; carpeta: string };
+  | { tipo: "archivo" | "carpeta"; carpeta: string }
+  | { tipo: "renombrar"; ruta: string; carpeta: string };
 
 /** Lo que se ve a la derecha de una fila: una sola marca, por prioridad (`renderTree`). */
 export type MarcaFila =
-  { tipo: 'elegido' | 'sucio' | 'candado' | 'contiene' } | { tipo: 'git'; letra: MarcaGit };
+  | { tipo: "elegido" | "sucio" | "candado" | "contiene" }
+  | { tipo: "git"; letra: MarcaGit };
 
 interface MenuAbierto {
   x: number;
@@ -48,7 +55,7 @@ interface MenuAbierto {
 
 /** Árbol del workspace con búsqueda, operaciones sobre archivos y menú contextual. */
 @Component({
-  selector: 'ar-arbol',
+  selector: "ar-arbol",
   imports: [
     IconoArchivo,
     Icono,
@@ -57,9 +64,9 @@ interface MenuAbierto {
     MaximizarPanel,
     PanelMaximizable,
   ],
-  templateUrl: './arbol.html',
-  styleUrl: './arbol.scss',
-  host: { '(keydown)': 'teclado($event)' },
+  templateUrl: "./arbol.html",
+  styleUrl: "./arbol.scss",
+  host: { "(keydown)": "teclado($event)" },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Arbol {
@@ -78,14 +85,18 @@ export class Arbol {
   private readonly acciones = inject(AccionesElemento);
   protected readonly marcasGit = inject(MarcasGitService);
 
-  protected readonly consulta = signal('');
+  protected readonly consulta = signal("");
   protected readonly resultados = signal<Coincidencia[] | null>(null);
-  protected readonly verOcultos = computed(() => this.prefs.valores().verOcultos);
+  protected readonly verOcultos = computed(
+    () => this.prefs.valores().verOcultos,
+  );
   /** Sin «Ocultos», la búsqueda del árbol no muestra lo que está bajo un nombre con punto. */
   protected readonly resultadosVisibles = computed(() => {
     const lista = this.resultados();
     if (!lista || this.verOcultos()) return lista;
-    return lista.filter((r) => !r.ruta.split('/').some((parte) => parte.startsWith('.')));
+    return lista.filter(
+      (r) => !r.ruta.split("/").some((parte) => parte.startsWith(".")),
+    );
   });
   protected readonly iconoDe = iconoDe;
   protected readonly esEntorno = esEntorno;
@@ -95,12 +106,29 @@ export class Arbol {
   protected readonly errorEdicion = signal<string | null>(null);
   protected readonly ocupado = signal(false);
   protected readonly menu = signal<MenuAbierto | null>(null);
+  /** Menú del espacio vacío del árbol: crea en la raíz del workspace, como en VS Code. */
+  protected readonly menuVacio = signal<{ x: number; y: number } | null>(null);
+  protected readonly itemsMenuVacio: ItemMenu[] = [
+    {
+      id: "nuevo-archivo",
+      etiqueta: "Nuevo archivo",
+      icono: "file",
+      atajo: "⌘N",
+    },
+    { id: "nueva-carpeta", etiqueta: "Nueva carpeta", icono: "dir" },
+    { id: "refrescar", etiqueta: "Refrescar", icono: "sync", separador: true },
+  ];
   protected readonly papelera = signal<Entrada | null>(null);
   protected readonly errorPapelera = signal<string | null>(null);
 
-  private readonly campoEdicion = viewChild<ElementRef<HTMLInputElement>>('campoEdicion');
-  private readonly campoBusqueda = viewChild<ElementRef<HTMLInputElement>>('campo');
-  private readonly dialogoPapelera = viewChild<ElementRef<HTMLDialogElement>>('dialogoPapelera');
+  private readonly campoEdicion =
+    viewChild<ElementRef<HTMLInputElement>>("campoEdicion");
+  private readonly campoBusqueda =
+    viewChild<ElementRef<HTMLInputElement>>("campo");
+  private readonly dialogoPapelera =
+    viewChild<ElementRef<HTMLDialogElement>>("dialogoPapelera");
+  private readonly barraNueva =
+    viewChild<ElementRef<HTMLElement>>("barraNueva");
 
   protected readonly itemsMenu = computed<ItemMenu[]>(() => {
     const abierto = this.menu();
@@ -113,7 +141,10 @@ export class Arbol {
     // Detenerse sobre una carpeta cerrada del árbol mientras se arrastra la abre.
     effect(() => {
       const detenido = this.arrastre.detenido();
-      if (detenido?.zona === 'arbol' && !untracked(() => this.store.estaExpandida(detenido.ruta)))
+      if (
+        detenido?.zona === "arbol" &&
+        !untracked(() => this.store.estaExpandida(detenido.ruta))
+      )
         void untracked(() => this.store.alternar(detenido.ruta));
     });
 
@@ -122,7 +153,7 @@ export class Arbol {
       const campo = this.campoEdicion()?.nativeElement;
       if (!campo) return;
       campo.focus();
-      const punto = campo.value.lastIndexOf('.');
+      const punto = campo.value.lastIndexOf(".");
       campo.setSelectionRange(0, punto > 0 ? punto : campo.value.length);
     });
 
@@ -147,7 +178,8 @@ export class Arbol {
       const errores = this.store.erroresCarpeta();
       untracked(() => {
         for (const ruta of Object.keys(errores)) {
-          if (!conError.has(ruta)) this.mostrar(`No se pudo leer «${nombreDe(ruta)}»`, true);
+          if (!conError.has(ruta))
+            this.mostrar(`No se pudo leer «${nombreDe(ruta)}»`, true);
         }
         conError = new Set(Object.keys(errores));
       });
@@ -156,7 +188,7 @@ export class Arbol {
 
   protected clic(fila: Fila): void {
     if (this.arrastre.consumirClic()) return;
-    if (fila.entrada.tipo === 'carpeta') {
+    if (fila.entrada.tipo === "carpeta") {
       void this.store.alternar(fila.entrada.ruta);
       this.store.verCarpeta(fila.entrada.ruta);
     } else void this.store.abrir(fila.entrada.ruta, true);
@@ -174,27 +206,38 @@ export class Arbol {
    * el punto de «contiene cambios».
    */
   protected marcaDe(
-    entrada: Pick<Entrada, 'ruta' | 'tipo' | 'protegido'>,
+    entrada: Pick<Entrada, "ruta" | "tipo" | "protegido">,
     abierta: boolean,
   ): MarcaFila | null {
     const ruta = entrada.ruta;
-    const carpeta = entrada.tipo === 'carpeta';
+    const carpeta = entrada.tipo === "carpeta";
     const elegida = this.comparar.elegida();
-    if (!carpeta && elegida?.workspace === this.store.workspaceId() && elegida.ruta === ruta) {
-      return { tipo: 'elegido' };
+    if (
+      !carpeta &&
+      elegida?.workspace === this.store.workspaceId() &&
+      elegida.ruta === ruta
+    ) {
+      return { tipo: "elegido" };
     }
-    if (!carpeta && this.store.sucias().has(ruta)) return { tipo: 'sucio' };
-    if (entrada.protegido) return { tipo: 'candado' };
+    if (!carpeta && this.store.sucias().has(ruta)) return { tipo: "sucio" };
+    if (entrada.protegido) return { tipo: "candado" };
     const letra = carpeta ? null : this.marcasGit.marca(ruta);
-    if (letra) return { tipo: 'git', letra };
-    if (carpeta && !abierta && this.marcasGit.carpetaConCambios(ruta)) return { tipo: 'contiene' };
+    if (letra) return { tipo: "git", letra };
+    if (carpeta && !abierta && this.marcasGit.carpetaConCambios(ruta))
+      return { tipo: "contiene" };
     return null;
   }
 
   /** Revela la ruta en el árbol y hace lo mismo que el menú contextual. */
-  private async atenderPedido(accion: PedidoArbol['accion'], ruta: string): Promise<void> {
-    if (accion === 'nuevo-archivo' || accion === 'nueva-carpeta') {
-      await this.nuevo(accion === 'nuevo-archivo' ? 'archivo' : 'carpeta', ruta);
+  private async atenderPedido(
+    accion: PedidoArbol["accion"],
+    ruta: string,
+  ): Promise<void> {
+    if (accion === "nuevo-archivo" || accion === "nueva-carpeta") {
+      await this.nuevo(
+        accion === "nuevo-archivo" ? "archivo" : "carpeta",
+        ruta,
+      );
       return;
     }
     this.limpiarBusqueda();
@@ -202,19 +245,20 @@ export class Arbol {
     const entrada = this.entradaDe(ruta);
     if (!entrada) return;
     this.store.seleccion.set(ruta);
-    if (accion === 'renombrar') this.renombrar(entrada);
+    if (accion === "renombrar") this.renombrar(entrada);
     else this.pedirPapelera(entrada);
   }
 
   /** Doble clic deja fija la pestaña (vista previa → pestaña), de archivo o de carpeta. */
   protected dobleClic(fila: Fila): void {
-    if (fila.entrada.tipo === 'archivo') {
+    if (fila.entrada.tipo === "archivo") {
       void this.store.abrir(fila.entrada.ruta, false);
       return;
     }
     this.store.abrirCarpeta(fila.entrada.ruta, false);
     // Los dos clics del doble clic la abrieron y la cerraron: queda desplegada.
-    if (!this.store.estaExpandida(fila.entrada.ruta)) void this.store.alternar(fila.entrada.ruta);
+    if (!this.store.estaExpandida(fila.entrada.ruta))
+      void this.store.alternar(fila.entrada.ruta);
   }
 
   protected buscar(texto: string): void {
@@ -236,17 +280,17 @@ export class Arbol {
   }
 
   protected teclaBusqueda(ev: KeyboardEvent, campo: HTMLInputElement): void {
-    if (ev.key === 'Escape') {
-      campo.value = '';
-      this.buscar('');
-    } else if (ev.key === 'Enter') {
+    if (ev.key === "Escape") {
+      campo.value = "";
+      this.buscar("");
+    } else if (ev.key === "Enter") {
       const primero = this.resultadosVisibles()?.[0];
       if (primero) void this.store.abrir(primero.ruta, false);
     }
   }
 
   protected alternarOcultos(): void {
-    this.prefs.cambiar('verOcultos', !this.verOcultos());
+    this.prefs.cambiar("verOcultos", !this.verOcultos());
   }
 
   protected carpetaDe(ruta: string): string {
@@ -257,7 +301,7 @@ export class Arbol {
 
   /** Empieza a crear un archivo o una carpeta en la carpeta seleccionada. */
   protected async nuevo(
-    tipo: 'archivo' | 'carpeta',
+    tipo: "archivo" | "carpeta",
     carpeta = this.carpetaObjetivo(),
   ): Promise<void> {
     this.cerrarMenu();
@@ -270,9 +314,9 @@ export class Arbol {
   /** Carpeta donde se crea lo nuevo: la seleccionada, o la que contiene al archivo seleccionado. */
   private carpetaObjetivo(): string {
     const seleccion = this.store.seleccion();
-    if (!seleccion) return '';
+    if (!seleccion) return "";
     const entrada = this.entradaDe(seleccion);
-    return entrada?.tipo === 'carpeta' ? entrada.ruta : carpetaDe(seleccion);
+    return entrada?.tipo === "carpeta" ? entrada.ruta : carpetaDe(seleccion);
   }
 
   /** Expande la carpeta y las que la contienen, para que se vea la fila nueva. */
@@ -285,12 +329,16 @@ export class Arbol {
   protected renombrar(entrada: Entrada): void {
     this.cerrarMenu();
     if (entrada.protegido) {
-      this.mostrar('Los archivos protegidos no se pueden renombrar', true);
+      this.mostrar("Los archivos protegidos no se pueden renombrar", true);
       return;
     }
     this.limpiarBusqueda();
     this.errorEdicion.set(null);
-    this.edicion.set({ tipo: 'renombrar', ruta: entrada.ruta, carpeta: carpetaDe(entrada.ruta) });
+    this.edicion.set({
+      tipo: "renombrar",
+      ruta: entrada.ruta,
+      carpeta: carpetaDe(entrada.ruta),
+    });
   }
 
   // ---- Edición en la fila ------------------------------------------------
@@ -315,18 +363,18 @@ export class Arbol {
     }
     this.ocupado.set(true);
     try {
-      if (e.tipo === 'renombrar') {
+      if (e.tipo === "renombrar") {
         await this.completarRenombrado(e.ruta, valor);
       } else {
         const ruta =
-          e.tipo === 'archivo'
+          e.tipo === "archivo"
             ? await this.operaciones.crearArchivo(e.carpeta, valor)
             : await this.operaciones.crearCarpeta(e.carpeta, valor);
         await this.store.cargarCarpeta(e.carpeta);
         this.store.seleccion.set(ruta);
-        if (e.tipo === 'archivo') await this.store.abrir(ruta, false);
+        if (e.tipo === "archivo") await this.store.abrir(ruta, false);
         this.mostrar(
-          `${e.tipo === 'archivo' ? 'Archivo creado' : 'Carpeta creada'}: ${valor}`,
+          `${e.tipo === "archivo" ? "Archivo creado" : "Carpeta creada"}: ${valor}`,
           false,
         );
       }
@@ -339,12 +387,15 @@ export class Arbol {
     }
   }
 
-  private async completarRenombrado(ruta: string, nombre: string): Promise<void> {
+  private async completarRenombrado(
+    ruta: string,
+    nombre: string,
+  ): Promise<void> {
     const abiertas = this.pestanasBajo(ruta);
     if (abiertas.some((p) => this.store.sucias().has(p))) {
       throw new ErrorArgos(
-        'ruta_invalida',
-        'Guarda o descarta los cambios sin guardar de ese archivo antes de renombrarlo',
+        "ruta_invalida",
+        "Guarda o descarta los cambios sin guardar de ese archivo antes de renombrarlo",
       );
     }
     const activa = this.store.activa();
@@ -356,7 +407,8 @@ export class Arbol {
     }
     await this.store.cargarCarpeta(carpetaDe(ruta));
     this.store.seleccion.set(nueva);
-    if (activa && abiertas.includes(activa)) this.store.activar(nueva + activa.slice(ruta.length));
+    if (activa && abiertas.includes(activa))
+      this.store.activar(nueva + activa.slice(ruta.length));
     this.mostrar(`Renombrado a ${nombre}`, false);
   }
 
@@ -373,12 +425,12 @@ export class Arbol {
   /** Lo cortado con ⌘X se ve atenuado hasta pegarlo. */
   protected readonly cortada = computed(() => {
     const pp = this.operaciones.portapapeles();
-    return pp?.modo === 'cortar' ? pp.ruta : null;
+    return pp?.modo === "cortar" ? pp.ruta : null;
   });
 
   /** Carpeta donde caería lo soltado sobre esta fila: ella misma o la de su archivo. */
   protected soltarEn(entrada: Entrada): string {
-    return entrada.tipo === 'carpeta' ? entrada.ruta : carpetaDe(entrada.ruta);
+    return entrada.tipo === "carpeta" ? entrada.ruta : carpetaDe(entrada.ruta);
   }
 
   // ---- Papelera ----------------------------------------------------------
@@ -386,7 +438,7 @@ export class Arbol {
   protected pedirPapelera(entrada: Entrada): void {
     this.cerrarMenu();
     if (entrada.protegido) {
-      this.mostrar('Los archivos protegidos no se pueden mover', true);
+      this.mostrar("Los archivos protegidos no se pueden mover", true);
       return;
     }
     // Con la confirmación desactivada en Configuración va directo a la Papelera.
@@ -416,7 +468,9 @@ export class Arbol {
       enDialogo ? this.errorPapelera.set(mensaje) : this.mostrar(mensaje, true);
     const abiertas = this.pestanasBajo(entrada.ruta);
     if (abiertas.some((p) => this.store.sucias().has(p))) {
-      informar('Hay cambios sin guardar en ese archivo. Guárdalos o descártalos antes.');
+      informar(
+        "Hay cambios sin guardar en ese archivo. Guárdalos o descártalos antes.",
+      );
       return;
     }
     this.ocupado.set(true);
@@ -424,7 +478,10 @@ export class Arbol {
       await this.operaciones.moverAPapelera(entrada.ruta);
       for (const p of abiertas) this.store.cerrarSinPreguntar(p);
       const seleccion = this.store.seleccion();
-      if (seleccion === entrada.ruta || seleccion?.startsWith(`${entrada.ruta}/`)) {
+      if (
+        seleccion === entrada.ruta ||
+        seleccion?.startsWith(`${entrada.ruta}/`)
+      ) {
         this.store.seleccion.set(null);
       }
       await this.store.cargarCarpeta(carpetaDe(entrada.ruta));
@@ -458,14 +515,17 @@ export class Arbol {
     // Renombrar, Papelera y Nuevo se hacen aquí, en la fila; el resto es común
     // con las columnas y la cuadrícula.
     switch (id) {
-      case 'nuevo-archivo':
-      case 'nueva-carpeta':
-        void this.nuevo(id === 'nuevo-archivo' ? 'archivo' : 'carpeta', entrada.ruta);
+      case "nuevo-archivo":
+      case "nueva-carpeta":
+        void this.nuevo(
+          id === "nuevo-archivo" ? "archivo" : "carpeta",
+          entrada.ruta,
+        );
         break;
-      case 'renombrar':
+      case "renombrar":
         this.renombrar(entrada);
         break;
-      case 'papelera':
+      case "papelera":
         this.pedirPapelera(entrada);
         break;
       default:
@@ -474,17 +534,61 @@ export class Arbol {
     }
   }
 
+  /** Clic en el espacio vacío del árbol: sin selección, lo nuevo se crea en la raíz. */
+  protected clicEnVacio(ev: MouseEvent): void {
+    if ((ev.target as HTMLElement).closest('[role="treeitem"], input, button'))
+      return;
+    this.store.seleccion.set(null);
+  }
+
+  /** Clic derecho en el espacio vacío del árbol: Nuevo archivo, Nueva carpeta y Refrescar. */
+  protected menuEnVacio(ev: MouseEvent): void {
+    if ((ev.target as HTMLElement).closest('[role="treeitem"], input')) return;
+    ev.preventDefault();
+    this.menu.set(null);
+    this.store.seleccion.set(null);
+    this.menuVacio.set({ x: ev.clientX, y: ev.clientY });
+  }
+
+  protected elegirEnMenuVacio(id: string): void {
+    this.menuVacio.set(null);
+    if (id === "refrescar") this.refrescar();
+    else void this.nuevo(id === "nueva-carpeta" ? "carpeta" : "archivo", "");
+  }
+
+  /** ⌘N: despliega la barra de Crear (Archivo y Carpeta) con el foco en Archivo. */
+  private abrirBarraNueva(): void {
+    this.menuNuevo.set(true);
+    setTimeout(() =>
+      this.barraNueva()?.nativeElement.querySelector("button")?.focus(),
+    );
+  }
+
   protected teclado(ev: KeyboardEvent): void {
     if (this.edicion() || this.papelera()) return;
+    if (
+      (ev.metaKey || ev.ctrlKey) &&
+      !ev.altKey &&
+      !ev.shiftKey &&
+      ev.code === "KeyN" &&
+      !ev.isComposing
+    ) {
+      ev.preventDefault();
+      this.abrirBarraNueva();
+      return;
+    }
     const objetivo = ev.target as HTMLElement;
-    if (objetivo.tagName === 'INPUT') return;
+    if (objetivo.tagName === "INPUT") return;
     // La fila donde ocurre la tecla manda; si no hay, la seleccionada.
-    const ruta = objetivo.closest<HTMLElement>('[role="treeitem"]')?.dataset['ruta'];
-    const entrada = (ruta !== undefined && this.entradaDe(ruta)) || this.entradaSeleccionada();
+    const ruta =
+      objetivo.closest<HTMLElement>('[role="treeitem"]')?.dataset["ruta"];
+    const entrada =
+      (ruta !== undefined && this.entradaDe(ruta)) ||
+      this.entradaSeleccionada();
     if (!entrada) return;
     // ⌘X, ⌘C y ⌘V: lo mismo que en las columnas y la cuadrícula.
     if (this.acciones.teclaPortapapeles(ev, entrada)) return;
-    if (ev.key === 'F2') {
+    if (ev.key === "F2") {
       ev.preventDefault();
       this.renombrar(entrada);
     } else if (esTeclaMenu(ev)) {
@@ -505,14 +609,25 @@ export class Arbol {
     const visibles =
       this.resultadosVisibles()?.map((r) => r.ruta) ??
       this.store.filas().map((f) => f.entrada.ruta);
-    return !seleccion || !visibles.includes(seleccion) ? (visibles[0] === ruta ? 0 : -1) : -1;
+    return !seleccion || !visibles.includes(seleccion)
+      ? visibles[0] === ruta
+        ? 0
+        : -1
+      : -1;
   }
 
   /** Navegación del árbol acorde al patrón de teclado ARIA tree. */
-  protected teclaArbol(ev: KeyboardEvent, ruta: string, carpeta: boolean, abierta: boolean): void {
+  protected teclaArbol(
+    ev: KeyboardEvent,
+    ruta: string,
+    carpeta: boolean,
+    abierta: boolean,
+  ): void {
     const actual = ev.currentTarget as HTMLElement;
     const elementos = [
-      ...this.elemento.nativeElement.querySelectorAll<HTMLElement>('[role="treeitem"]'),
+      ...this.elemento.nativeElement.querySelectorAll<HTMLElement>(
+        '[role="treeitem"]',
+      ),
     ];
     const indice = elementos.indexOf(actual);
     const enfocar = (elemento?: HTMLElement) => {
@@ -521,44 +636,48 @@ export class Arbol {
       elemento.focus();
     };
     switch (ev.key) {
-      case 'ArrowDown':
+      case "ArrowDown":
         enfocar(elementos[indice + 1]);
         break;
-      case 'ArrowUp':
+      case "ArrowUp":
         enfocar(elementos[indice - 1]);
         break;
-      case 'Home':
+      case "Home":
         enfocar(elementos[0]);
         break;
-      case 'End':
+      case "End":
         enfocar(elementos.at(-1));
         break;
-      case 'ArrowRight':
+      case "ArrowRight":
         if (!carpeta) break;
         ev.preventDefault();
         if (!abierta) {
           void this.store.alternar(ruta);
           setTimeout(() => {
             const hijo = [
-              ...this.elemento.nativeElement.querySelectorAll<HTMLElement>('[role="treeitem"]'),
-            ].find((item) => item.dataset['ruta']?.startsWith(`${ruta}/`));
+              ...this.elemento.nativeElement.querySelectorAll<HTMLElement>(
+                '[role="treeitem"]',
+              ),
+            ].find((item) => item.dataset["ruta"]?.startsWith(`${ruta}/`));
             hijo?.focus();
           });
         } else {
           elementos[indice + 1]?.focus();
         }
         break;
-      case 'ArrowLeft':
+      case "ArrowLeft":
         if (carpeta && abierta) {
           ev.preventDefault();
           void this.store.alternar(ruta);
           actual.focus();
         } else {
-          const padre = ruta.includes('/') ? ruta.slice(0, ruta.lastIndexOf('/')) : null;
+          const padre = ruta.includes("/")
+            ? ruta.slice(0, ruta.lastIndexOf("/"))
+            : null;
           if (padre) enfocar(this.filaDe(padre) ?? undefined);
         }
         break;
-      case 'Enter':
+      case "Enter":
         ev.preventDefault();
         if (carpeta) void this.store.alternar(ruta);
         else void this.store.abrir(ruta, false);
@@ -578,21 +697,24 @@ export class Arbol {
   }
 
   private filaDe(ruta: string): HTMLElement | null {
-    const filas = this.elemento.nativeElement.querySelectorAll<HTMLElement>('[role="treeitem"]');
-    return Array.from(filas).find((f) => f.dataset['ruta'] === ruta) ?? null;
+    const filas =
+      this.elemento.nativeElement.querySelectorAll<HTMLElement>(
+        '[role="treeitem"]',
+      );
+    return Array.from(filas).find((f) => f.dataset["ruta"] === ruta) ?? null;
   }
 
   private limpiarBusqueda(): void {
     const campo = this.campoBusqueda()?.nativeElement;
-    if (campo) campo.value = '';
-    this.buscar('');
+    if (campo) campo.value = "";
+    this.buscar("");
   }
 
   private mostrar(texto: string, error: boolean): void {
-    this.avisos.avisar(texto, error ? 'bad' : 'ok');
+    this.avisos.avisar(texto, error ? "bad" : "ok");
   }
 }
 
 function nombreDe(ruta: string): string {
-  return ruta ? ruta.slice(ruta.lastIndexOf('/') + 1) : 'la raíz del workspace';
+  return ruta ? ruta.slice(ruta.lastIndexOf("/") + 1) : "la raíz del workspace";
 }
