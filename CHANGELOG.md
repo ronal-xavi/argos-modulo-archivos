@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.1.3
+
+- Buscar (⌘F) en la Vista de un markdown ya no pasa al modo Dividido: busca en el documento renderizado, resalta las coincidencias y salta entre ellas con Enter, ⇧Enter, ⌘G y ⇧⌘G. Reemplazar (⌥⌘F) sigue abriendo el código, porque necesita el editor.
+
 ## 2.1.2
 
 - Las flechas recorren el menú contextual aunque el foco siga en la fila que lo abrió (⌘N, ⇧F10). Con un menú abierto, el árbol ya no mueve la selección con las flechas.

@@ -206,6 +206,15 @@
     @if (archivo()?.errorGuardado; as error) {
       <p class="error-guardado" role="alert">{{ error }}</p>
     }
+    @if (busquedaVista(); as panel) {
+      <ar-buscar-vista
+        [contenedor]="articuloMd()?.nativeElement"
+        [version]="markdown()?.html"
+        [terminoInicial]="panel.termino"
+        [solicitud]="panel.solicitud"
+        (cerrar)="buscarVista.set(null)"
+      />
+    }
     @if (busqueda(); as panel) {
       @if (archivo(); as archivo) {
         <ar-buscar-texto
@@ -314,7 +323,7 @@
                         (verCodigo)="elegirModo('codigo')"
                       />
                     } @else if (markdown(); as md) {
-                      <article class="md">
+                      <article #articuloMd class="md">
                         @if (md.propiedades.length) {
                           <dl class="props">
                             @for (p of md.propiedades; track $index) {

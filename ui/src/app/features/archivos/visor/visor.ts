@@ -57,6 +57,7 @@ import { OperarJson } from '../visores/operar-json';
 import { Comparar } from '../comparar/comparar';
 import { CompararService } from '../comparar/comparar.service';
 import { BuscarTexto } from '../buscar/buscar';
+import { BuscarVista } from '../buscar/buscar-vista';
 import { OperacionesService } from '../operaciones/operaciones.service';
 import { AccionesElemento } from '../operaciones/acciones-elemento';
 import {
@@ -83,6 +84,7 @@ import { motorEditor } from '../editor/cargar-editor';
     Comparar,
     ArbolJson,
     BuscarTexto,
+    BuscarVista,
     Editor,
     Icono,
     MaximizarPanel,
@@ -186,6 +188,19 @@ export class Visor {
 
   protected readonly editor = viewChild(Editor);
   private readonly buscador = viewChild(BuscarTexto);
+  private readonly buscadorVista = viewChild(BuscarVista);
+  /** Documento markdown renderizado, donde busca `ar-buscar-vista`. */
+  protected readonly articuloMd = viewChild<ElementRef<HTMLElement>>('articuloMd');
+  /** Búsqueda en la Vista de markdown: no cambia de modo. */
+  protected readonly buscarVista = signal<{
+    ruta: string;
+    solicitud: number;
+    termino: string;
+  } | null>(null);
+  protected readonly busquedaVista = computed(() => {
+    const panel = this.buscarVista();
+    return panel?.ruta === this.rutaActiva() && this.modo() === 'vista' ? panel : null;
+  });
   protected readonly buscar = signal<{
     ruta: string;
     reemplazar: boolean;
@@ -482,6 +497,18 @@ export class Visor {
     const termino =
       rango && rango.to - rango.from <= 100 ? (estado?.sliceDoc(rango.from, rango.to) ?? '') : '';
     this.detalles.set(false);
+    // En la Vista de markdown se busca en el documento, sin pasar al código. Reemplazar
+    // sí necesita el editor.
+    if (this.modo() === 'vista' && this.markdown() && !reemplazar) {
+      const seleccion = document.getSelection()?.toString().trim() ?? '';
+      this.buscarVista.set({
+        ruta,
+        solicitud: (this.buscarVista()?.solicitud ?? 0) + 1,
+        termino: seleccion.length <= 100 && !seleccion.includes('\n') ? seleccion : '',
+      });
+      return;
+    }
+    this.buscarVista.set(null);
     if (this.modo() === 'vista') this.elegirModo(this.modoConCodigo());
     this.buscar.set({ ruta, reemplazar, solicitud: (panel?.solicitud ?? 0) + 1, termino });
   }
@@ -530,12 +557,18 @@ export class Visor {
     if (this.esJson() && ev.altKey && ev.shiftKey && !comando && ev.code === 'KeyF') {
       ev.preventDefault();
       this.operarJson(ruta, 'formatear');
+    } else if (ev.key === 'Escape' && this.buscadorVista()) {
+      ev.preventDefault();
+      this.buscarVista.set(null);
     } else if (ev.key === 'Escape' && this.buscador()) {
       ev.preventDefault();
       this.buscador()?.cerrarPanel();
     } else if (comando && !ev.shiftKey && ev.code === 'KeyF') {
       ev.preventDefault();
       this.abrirBusqueda(ruta, ev.altKey);
+    } else if (comando && !ev.altKey && ev.code === 'KeyG' && this.buscadorVista()) {
+      ev.preventDefault();
+      this.buscadorVista()?.navegar(ev.shiftKey);
     } else if (comando && !ev.altKey && ev.code === 'KeyG' && this.buscador()) {
       ev.preventDefault();
       this.buscador()?.navegar(ev.shiftKey);
