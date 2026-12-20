@@ -154,7 +154,8 @@ export class Arbol {
       const errores = this.store.erroresCarpeta();
       untracked(() => {
         for (const ruta of Object.keys(errores)) {
-          if (!conError.has(ruta)) this.mostrar(`No se pudo leer «${nombreDe(ruta)}»`, true);
+          if (!conError.has(ruta) && !this.store.desaparecidas.has(ruta))
+            this.mostrar(`No se pudo leer «${nombreDe(ruta)}»`, true);
         }
         conError = new Set(Object.keys(errores));
       });

@@ -274,9 +274,12 @@ export class ArchivosStore {
       if (ws !== this.workspaceId()) return;
       this.hijos.update((h) => ({ ...h, [ruta]: lista }));
       this.erroresCarpeta.update((r) => sin(r, ruta));
+      this.desaparecidas.delete(ruta);
     } catch (e) {
       if (ws === this.workspaceId()) {
-        this.erroresCarpeta.update((r) => ({ ...r, [ruta]: ErrorArgos.desde(e).message }));
+        const error = ErrorArgos.desde(e);
+        if (ruta && error.codigo === 'no_encontrado') this.olvidarCarpeta(ruta);
+        this.erroresCarpeta.update((r) => ({ ...r, [ruta]: error.message }));
       }
     } finally {
       if (ws === this.workspaceId()) {
@@ -354,6 +357,24 @@ export class ArchivosStore {
     if (!ocultas.length) return;
     const dentro = (ruta: string) => ocultas.some((o) => ruta === o || ruta.startsWith(`${o}/`));
     this.expandidas.update((abiertas) => new Set([...abiertas].filter((r) => !dentro(r))));
+  }
+
+  /**
+   * Carpetas que ya no existen en disco (renombradas, movidas o borradas fuera de Argos).
+   * Su error se guarda para no volver a pedirlas, pero no se avisa: no es un fallo de lectura.
+   */
+  readonly desaparecidas = new Set<string>();
+
+  /** Olvida una carpeta que ya no existe y lo que tenía dentro, y relee su carpeta padre. */
+  private olvidarCarpeta(ruta: string): void {
+    this.desaparecidas.add(ruta);
+    const dentro = (r: string) => r === ruta || r.startsWith(`${ruta}/`);
+    if ([...this.expandidas()].some(dentro))
+      this.expandidas.update((abiertas) => new Set([...abiertas].filter((r) => !dentro(r))));
+    if (Object.keys(this.hijos()).some(dentro))
+      this.hijos.update((h) => Object.fromEntries(Object.entries(h).filter(([r]) => !dentro(r))));
+    const padre = ruta.includes('/') ? ruta.slice(0, ruta.lastIndexOf('/')) : '';
+    if (!this.desaparecidas.has(padre)) void this.cargarCarpeta(padre);
   }
 
   /** Recarga la raíz y las carpetas abiertas. */
@@ -915,6 +936,7 @@ export class ArchivosStore {
     this.expandidas.set(new Set());
     this.cargando.set(new Set());
     this.erroresCarpeta.set({});
+    this.desaparecidas.clear();
     this.salto.set(null);
     this.seleccion.set(sesion?.activa ?? null);
     this.pestanas.set(sesion?.pestanas ?? []);

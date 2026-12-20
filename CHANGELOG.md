@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.1.5
+
+- Si una carpeta abierta en el explorador se renombra, se mueve o se borra fuera de Argos, el explorador la olvida en silencio (con lo que tenía dentro) y relee su carpeta padre. Antes mostraba «No se pudo leer «carpeta»» por cada una.
+
 ## 2.1.4
 
 - El menú contextual se recorre con las flechas de verdad: la opción resaltada ya no depende del foco del navegador, que WebKit no siempre pintaba ni conservaba al abrir con ⌘N. ↑↓ (con vuelta), Inicio/Fin, → y ← para los submenús, Enter o Espacio para elegir, Tab o Esc para cerrar. El ratón y el teclado comparten el mismo resaltado.
